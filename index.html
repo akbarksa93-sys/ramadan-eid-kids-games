@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lantern &amp; Moon Quest (Ages 3–12)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #162447 0%, #1f4068 65%, #2b5876 100%);
+      color: #fff8e7;
+      margin: 0;
+      padding: 24px;
+      text-align: center;
+    }
+    .card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid #f6c453;
+      border-radius: 18px;
+      padding: 24px;
+    }
+    h1 {
+      color: #ffd166;
+      margin-top: 0;
+    }
+    .controls {
+      margin: 14px 0 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button {
+      background: #f4a261;
+      color: #162447;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ffd166;
+    }
+    .items {
+      font-size: 42px;
+      min-height: 90px;
+      margin: 18px 0;
+      line-height: 1.4;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .choices {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .feedback {
+      font-size: 18px;
+      font-weight: bold;
+      min-height: 28px;
+      margin-top: 16px;
+      color: #ffe699;
+    }
+    .stars {
+      font-size: 20px;
+      margin-bottom: 10px;
+      color: #ffd166;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Lantern &amp; Moon Quest</h1>
+    <div class="stars" id="stars">Stars Collected: ⭐ 0</div>
+
+    <div class="controls">
+      <button onclick="setMode('little')">Ages 3–6 (Count Lanterns)</button>
+      <button onclick="setMode('big')">Ages 7–12 (Holiday Riddles)</button>
+      <button onclick="nextRound()">New Round</button>
+    </div>
+
+    <div id="prompt" style="font-size: 20px; font-weight: bold;"></div>
+    <div class="items" id="board"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <script>
+    let stars = 0;
+    let mode = "little";
+    let answer = "";
+
+    const riddles = [
+      {
+        q: "I shine softly in windows and courtyards during Ramadan and Eid nights. What am I?",
+        options: ["Lantern (Fanoos)", "Umbrella", "Bicycle"],
+        correct: "Lantern (Fanoos)"
+      },
+      {
+        q: "I appear thin and glowing in the evening sky to mark the start of a new month. What am I?",
+        options: ["Crescent Moon", "Snowflake", "Traffic Cone"],
+        correct: "Crescent Moon"
+      },
+      {
+        q: "Families share sweet treats, greetings, and smiles together on this joyful celebration day:",
+        options: ["Eid Mubarak", "Rainy Monday", "Homework Test"],
+        correct: "Eid Mubarak"
+      }
+    ];
+
+    function setMode(newMode) {
+      mode = newMode;
+      nextRound();
+    }
+
+    function nextRound() {
+      document.getElementById("feedback").textContent = "";
+      const choicesEl = document.getElementById("choices");
+      const boardEl = document.getElementById("board");
+      const promptEl = document.getElementById("prompt");
+      choicesEl.innerHTML = "";
+
+      if (mode === "little") {
+        const count = Math.floor(Math.random() * 6) + 2; // 2 to 7
+        answer = String(count);
+        promptEl.textContent = "How many glowing lanterns do you see?";
+        boardEl.innerHTML = "🏮 ".repeat(count) + " 🌙 ⭐";
+
+        const nums = [count, count + 1, Math.max(1, count - 1)].sort(() => Math.random() - 0.5);
+        nums.forEach((n) => {
+          const btn = document.createElement("button");
+          btn.textContent = String(n);
+          btn.onclick = () => checkAnswer(String(n));
+          choicesEl.appendChild(btn);
+        });
+      } else {
+        const item = riddles[Math.floor(Math.random() * riddles.length)];
+        answer = item.correct;
+        promptEl.textContent = item.q;
+        boardEl.textContent = "🌙 ✨ 🏮 ✨ 🎁";
+
+        const shuffled = [...item.options].sort(() => Math.random() - 0.5);
+        shuffled.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.textContent = opt;
+          btn.onclick = () => checkAnswer(opt);
+          choicesEl.appendChild(btn);
+        });
+      }
+    }
+
+    function checkAnswer(chosen) {
+      const fb = document.getElementById("feedback");
+      if (chosen === answer) {
+        stars += 1;
+        document.getElementById("stars").textContent = "Stars Collected: ⭐ " + stars;
+        fb.textContent = "Mubarak! Great job—you earned a star!";
+      } else {
+        fb.textContent = "Nice try! Look closely and tap another choice.";
+      }
+    }
+
+    nextRound();
+  </script>
+</body>
+</html>
