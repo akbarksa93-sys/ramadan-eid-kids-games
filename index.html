@@ -4,63 +4,64 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Lantern & Moon Quest</title>
-  <!-- Kid-friendly rounded Google Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* ==========================================================================
-       GLOBAL RESET & ENCHANTING TWILIGHT THEME
-       ========================================================================== */
+    :root {
+      --bg-top: #141738;
+      --bg-mid: #28235c;
+      --bg-bot: #4b2b6e;
+      --panel: rgba(24, 21, 58, 0.88);
+      --panel-border: rgba(255, 224, 150, 0.35);
+      --gold: #ffd464;
+      --gold-soft: #ffe9a8;
+      --pink: #ff88c2;
+      --mint: #7cf2c8;
+      --text: #fff9ec;
+    }
+
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
       user-select: none;
       -webkit-user-select: none;
-      -webkit-touch-callout: none;
+      touch-action: none;
     }
 
     html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at 50% 20%, #1e2356 0%, #101336 55%, #080a20 100%);
-      color: #fff8e7;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
     }
 
-    #game-wrapper {
+    #game-wrap {
       position: relative;
       width: 100%;
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
     }
 
     canvas {
       display: block;
       width: 100%;
       height: 100%;
-      touch-action: none;
     }
 
-    /* ==========================================================================
-       TOP HUD BAR (SCORE, LEVEL GOAL, HEARTS, CONTROLS)
-       ========================================================================== */
-    .hud-bar {
-      position: absolute;
+    .hud {
+      position: fixed;
       top: 12px;
       left: 12px;
       right: 12px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
       pointer-events: none;
-      z-index: 15;
+      z-index: 10;
       flex-wrap: wrap;
     }
 
@@ -68,1755 +69,965 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      pointer-events: auto;
+      flex-wrap: wrap;
     }
 
     .pill {
-      background: rgba(20, 25, 68, 0.78);
-      backdrop-filter: blur(8px);
-      border: 2px solid rgba(255, 213, 107, 0.45);
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1.5px solid var(--panel-border);
       border-radius: 999px;
-      padding: 6px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-      font-weight: 600;
-      font-size: 15px;
-    }
-
-    .pill-gold {
-      color: #ffd56b;
-    }
-
-    .progress-wrap {
-      width: 110px;
-      height: 12px;
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 213, 107, 0.35);
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #ff8c5a, #ffd56b, #fff3b0);
-      border-radius: 999px;
-      transition: width 0.25s ease-out;
-      box-shadow: 0 0 10px rgba(255, 213, 107, 0.7);
-    }
-
-    .hearts-display {
-      display: flex;
-      gap: 4px;
-      font-size: 18px;
-    }
-
-    .heart-icon {
-      transition: transform 0.25s ease, opacity 0.25s ease;
-    }
-
-    .heart-lost {
-      opacity: 0.28;
-      transform: scale(0.82);
-      filter: grayscale(1);
-    }
-
-    .p2-badge-tag {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(122, 252, 255, 0.2);
-      border: 1px solid rgba(122, 252, 255, 0.55);
-      color: #9bf6ff;
+      padding: 7px 14px;
+      font-size: 14px;
       font-weight: 700;
-    }
-
-    /* ==========================================================================
-       KID-FRIENDLY BUBBLE BUTTONS
-       ========================================================================== */
-    .btn {
-      font-family: 'Fredoka', sans-serif;
-      font-weight: 700;
-      border: none;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      letter-spacing: 0.2px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      letter-spacing: 0.3px;
+      gap: 6px;
     }
 
-    .btn:hover {
-      transform: translateY(-2px) scale(1.03);
-      filter: brightness(1.06);
+    .pill span.val {
+      color: var(--gold);
     }
 
-    .btn:active {
-      transform: translateY(2px) scale(0.97);
+    button.icon-btn {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1.5px solid var(--panel-border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s ease, background 0.15s ease;
     }
 
-    .btn-icon {
-      width: 42px;
-      height: 42px;
-      padding: 0;
-      font-size: 19px;
-      background: rgba(24, 30, 82, 0.88);
-      color: #ffd56b;
-      border: 2px solid rgba(255, 213, 107, 0.55);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    button.icon-btn:hover {
+      background: rgba(54, 43, 108, 0.95);
+      transform: translateY(-1px);
     }
 
-    .btn-primary {
-      background: linear-gradient(180deg, #ffbe55 0%, #ff8547 100%);
-      color: #261233;
-      font-size: 21px;
-      padding: 14px 34px;
-      border: 3px solid #fff3c4;
-      box-shadow: 0 7px 0 #b84a1e, 0 12px 24px rgba(255, 133, 71, 0.45);
+    button.icon-btn.active-toggle {
+      border-color: var(--mint);
+      color: var(--mint);
     }
 
-    .btn-primary:active {
-      box-shadow: 0 3px 0 #b84a1e, 0 6px 12px rgba(255, 133, 71, 0.4);
-    }
-
-    .btn-secondary {
-      background: linear-gradient(180deg, #5d69d6 0%, #3d47a8 100%);
-      color: #ffffff;
-      font-size: 16px;
-      padding: 10px 22px;
-      border: 2px solid #9fa8ff;
-      box-shadow: 0 5px 0 #242b6e, 0 8px 16px rgba(0, 0, 0, 0.35);
-    }
-
-    /* ==========================================================================
-       OVERLAY MODALS (START MENU, PAUSE, LEVEL VICTORY, TRY AGAIN)
-       ========================================================================== */
     .overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: rgba(9, 12, 36, 0.72);
-      backdrop-filter: blur(7px);
+      background: rgba(11, 10, 30, 0.72);
+      backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 30;
-      transition: opacity 0.25s ease;
+      padding: 18px;
+      z-index: 20;
     }
 
-    .hidden {
-      display: none !important;
+    .overlay.hidden {
+      display: none;
     }
 
-    .modal-card {
+    .card {
       width: 100%;
       max-width: 540px;
-      max-height: 94vh;
+      max-height: 92vh;
       overflow-y: auto;
-      background: linear-gradient(180deg, rgba(34, 41, 102, 0.96) 0%, rgba(19, 23, 64, 0.98) 100%);
-      border: 3px solid rgba(255, 213, 107, 0.65);
-      border-radius: 28px;
-      padding: 22px 20px;
+      background: linear-gradient(165deg, rgba(35, 29, 82, 0.96), rgba(20, 18, 52, 0.98));
+      border: 2px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 24px 22px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 190, 85, 0.2);
-      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
     }
 
-    @keyframes popIn {
-      from { transform: scale(0.88) translateY(14px); opacity: 0; }
-      to { transform: scale(1) translateY(0); opacity: 1; }
-    }
-
-    .game-title {
-      font-size: clamp(28px, 6vw, 40px);
-      font-weight: 700;
-      line-height: 1.12;
-      background: linear-gradient(180deg, #fff8d6 0%, #ffd166 55%, #ff8c5a 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 3px 8px rgba(255, 166, 43, 0.35));
-      margin-bottom: 4px;
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(26px, 5vw, 34px);
+      color: var(--gold);
+      text-shadow: 0 3px 14px rgba(255, 212, 100, 0.35);
     }
 
     .subtitle {
+      margin: 0 0 16px;
       font-size: 14px;
-      color: #c9d2ff;
-      margin-bottom: 14px;
+      color: var(--gold-soft);
+      opacity: 0.95;
     }
 
     .section-label {
-      font-size: 13px;
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 1px;
-      color: #ffd56b;
-      font-weight: 700;
+      color: var(--pink);
+      font-weight: 800;
       margin: 12px 0 8px;
     }
 
-    /* Character & Level Selection Grids */
-    .selector-grid {
+    .choice-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 10px;
     }
 
-    .select-card {
-      background: rgba(14, 18, 52, 0.75);
-      border: 2px solid rgba(159, 168, 255, 0.3);
-      border-radius: 18px;
-      padding: 10px 6px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
+    .choice-row.two-col {
+      grid-template-columns: repeat(2, 1fr);
     }
 
-    .select-card:hover {
-      border-color: rgba(255, 213, 107, 0.7);
-      transform: translateY(-2px);
-    }
-
-    .select-card.active {
-      background: linear-gradient(180deg, rgba(255, 209, 102, 0.24) 0%, rgba(255, 133, 71, 0.22) 100%);
-      border-color: #ffd56b;
-      box-shadow: 0 0 18px rgba(255, 213, 107, 0.35);
-    }
-
-    .select-card-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .select-card-sub {
-      font-size: 11px;
-      color: #b8c4ff;
-    }
-
-    /* Badges & High Score Strip */
-    .stats-strip {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      background: rgba(11, 14, 42, 0.7);
-      border: 1px solid rgba(255, 213, 107, 0.25);
+    .choice-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
       border-radius: 16px;
-      padding: 10px 12px;
-      margin: 12px 0 16px;
-      gap: 8px;
-      flex-wrap: wrap;
+      padding: 10px 8px;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.15s ease;
     }
 
-    .badge-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
+    .choice-btn:hover {
+      background: rgba(255, 212, 100, 0.14);
+      border-color: var(--gold);
     }
 
-    .moon-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.08);
-      color: #7d87b8;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    .choice-btn.selected {
+      background: rgba(255, 212, 100, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 16px rgba(255, 212, 100, 0.25);
     }
 
-    .moon-badge.earned {
-      background: rgba(255, 213, 107, 0.2);
-      color: #ffe28a;
-      border-color: #ffd56b;
-      box-shadow: 0 0 10px rgba(255, 213, 107, 0.3);
-    }
-
-    /* Legend strip for kids */
-    .legend-row {
+    .badges-box {
       display: flex;
       justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: #dbe2ff;
-      margin-bottom: 14px;
-    }
-
-    .legend-item {
-      background: rgba(255, 255, 255, 0.07);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    /* Mode toggle pills */
-    .mode-toggle-row {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    /* Certificate card inside Victory Modal */
-    .certificate-box {
-      background: linear-gradient(145deg, #fffdf4 0%, #fff0c2 100%);
-      color: #241942;
-      border: 3px solid #f4a226;
-      border-radius: 20px;
-      padding: 14px 16px;
-      margin: 10px 0 14px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 213, 107, 0.5);
-      text-align: center;
-    }
-
-    .cert-ribbon {
-      display: inline-block;
-      background: #3d47a8;
-      color: #ffe89e;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      padding: 3px 12px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-
-    .cert-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: #261233;
-      margin-bottom: 4px;
-    }
-
-    .cert-score {
-      font-size: 28px;
-      font-weight: 700;
-      color: #d95b16;
-      line-height: 1.1;
-    }
-
-    .cert-meta {
-      font-size: 12px;
-      color: #4b3d70;
-      margin-top: 6px;
-      font-weight: 600;
-    }
-
-    .cert-actions-row {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-bottom: 4px;
+      flex-wrap: wrap;
+      margin: 12px 0 16px;
     }
 
-    .btn-compact {
-      font-size: 13px;
-      padding: 9px 12px;
-    }
-
-    .status-toast {
-      font-size: 12px;
-      color: #9effa9;
-      min-height: 18px;
-      font-weight: 600;
-      margin-top: 4px;
-    }
-
-    /* Magnet active indicator */
-    .magnet-banner {
-      position: absolute;
-      top: 66px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: linear-gradient(90deg, #ff7eb3, #ffd56b, #7afcff);
-      color: #191538;
-      font-weight: 700;
-      font-size: 14px;
-      padding: 5px 16px;
+    .badge {
+      padding: 5px 11px;
       border-radius: 999px;
-      box-shadow: 0 4px 16px rgba(255, 213, 107, 0.55);
-      pointer-events: none;
-      z-index: 14;
-      animation: pulseBanner 0.7s infinite alternate;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      opacity: 0.45;
     }
 
-    @keyframes pulseBanner {
-      from { transform: translateX(-50%) scale(0.97); }
-      to { transform: translateX(-50%) scale(1.04); }
+    .badge.unlocked {
+      opacity: 1;
+      background: rgba(124, 242, 200, 0.16);
+      border-color: var(--mint);
+      color: var(--mint);
     }
 
-    @media (max-width: 480px) {
-      .pill { padding: 5px 10px; font-size: 13px; }
-      .progress-wrap { width: 72px; }
-      .modal-card { padding: 18px 14px; border-radius: 22px; }
-      .btn-primary { font-size: 19px; padding: 12px 26px; }
+    .primary-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #ffd464, #ff9e6d);
+      color: #1c1438;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(255, 180, 90, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .secondary-btn {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .cert-box {
+      margin: 14px 0;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 212, 100, 0.1);
+      border: 1px dashed var(--gold);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .help-tip {
+      margin-top: 12px;
+      font-size: 12px;
+      color: rgba(255, 249, 236, 0.78);
     }
   </style>
 </head>
 <body>
-  <div id="game-wrapper">
-    <!-- Main Interactive Game Canvas -->
+  <div id="game-wrap">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Top Heads-Up Display -->
-    <div id="hud" class="hud-bar hidden">
+    <div class="hud">
       <div class="hud-group">
-        <div class="pill pill-gold" title="Current Score">
-          <span>✨</span>
-          <span id="scoreText">0</span>
-        </div>
-        <div class="pill" title="Level Goal Progress">
-          <span id="levelBadgeText" style="color:#ffd56b;">Lv 1</span>
-          <div class="progress-wrap">
-            <div id="goalProgress" class="progress-fill"></div>
-          </div>
-          <span id="goalText" style="font-size:12px; color:#cbd5ff;">0/150</span>
-        </div>
-        <div id="comboPill" class="pill hidden" style="border-color:#ff85a1; color:#ffb3c6;">
-          <span>🔥</span>
-          <span id="comboText">x2</span>
-        </div>
+        <div class="pill">🏮 <span id="hudScore" class="val">0</span> / <span id="hudGoal">150</span></div>
+        <div class="pill">🌙 <span id="hudLevelName" class="val">Starry Garden</span></div>
+        <div class="pill">❤️ <span id="hudLives" class="val">5</span></div>
+        <div class="pill">🏆 Best: <span id="hudBest" class="val">0</span></div>
       </div>
-
       <div class="hud-group">
-        <div class="pill">
-          <div id="heartsDisplay" class="hearts-display">
-            <span class="heart-icon">💖</span>
-            <span class="heart-icon">💖</span>
-            <span class="heart-icon">💖</span>
-          </div>
-        </div>
-        <span id="coopHudTag" class="p2-badge-tag hidden">2P Co-op</span>
-        <button id="musicBtn" class="btn btn-icon" aria-label="Toggle Background Music" title="Music On/Off">🎵</button>
-        <button id="muteBtn" class="btn btn-icon" aria-label="Toggle Sound" title="Sound On/Off">🔊</button>
-        <button id="pauseBtn" class="btn btn-icon" aria-label="Pause Game" title="Pause">⏸️</button>
+        <button id="musicBtn" class="icon-btn active-toggle" title="Toggle Lullaby Music">🎵 Music</button>
+        <button id="soundBtn" class="icon-btn" title="Toggle Sound Effects">🔊 SFX</button>
+        <button id="menuBtn" class="icon-btn" title="Menu">☰ Menu</button>
       </div>
     </div>
 
-    <!-- Star Magnet Active Indicator -->
-    <div id="magnetBanner" class="magnet-banner hidden">🌟 STAR MAGNET ACTIVE! 🌟</div>
+    <!-- Start / Menu Overlay -->
+    <div id="startOverlay" class="overlay">
+      <div class="card">
+        <h1>Lantern &amp; Moon Quest</h1>
+        <p class="subtitle">Catch glowing lanterns, moons &amp; shooting stars — dodge sleepy rain clouds!</p>
 
-    <!-- START / CHARACTER & LEVEL SELECT MODAL -->
-    <div id="startModal" class="overlay">
-      <div class="modal-card">
-        <div style="font-size: 38px; margin-bottom: 2px;">🏮🌙✨</div>
-        <h1 class="game-title">Lantern &amp; Moon Quest</h1>
-        <p class="subtitle">Catch glowing lanterns &amp; magical moons in the night sky!</p>
-
-        <!-- Saved Score & Moon Badges -->
-        <div class="stats-strip">
-          <div>
-            <div style="font-size:11px; color:#b8c4ff;">BEST SCORE</div>
-            <div id="bestScoreDisplay" style="font-size:20px; font-weight:700; color:#ffd56b;">0</div>
-          </div>
-          <div>
-            <div style="font-size:11px; color:#b8c4ff; margin-bottom:4px;">MOON BADGES</div>
-            <div class="badge-row">
-              <span id="badge1" class="moon-badge">🥉 Garden</span>
-              <span id="badge2" class="moon-badge">🥈 Desert</span>
-              <span id="badge3" class="moon-badge">🥇 Kingdom</span>
-            </div>
-          </div>
+        <div class="section-label">Players</div>
+        <div class="choice-row two-col" id="modeChoices">
+          <button class="choice-btn selected" data-mode="1p">1 Player (Arrows / Touch)</button>
+          <button class="choice-btn" data-mode="2p">2-Player Co-op (A/D + Arrows)</button>
         </div>
 
-        <!-- Player Mode Selection -->
-        <div class="section-label">Player Mode</div>
-        <div class="mode-toggle-row" id="modeGrid">
-          <div class="select-card active" data-mode="1p">
-            <div style="font-size:20px;"> solo / 1P</div>
-            <div class="select-card-title">1-Player Quest</div>
-            <div class="select-card-sub">Drag or ◀ ▶ Keys</div>
-          </div>
-          <div class="select-card" data-mode="2p">
-            <div style="font-size:20px;">🤝 2P</div>
-            <div class="select-card-title">2-Player Co-op</div>
-            <div class="select-card-sub">P1: ◀ ▶ | P2: A D</div>
-          </div>
+        <div class="section-label">Choose Hero</div>
+        <div class="choice-row" id="heroChoices">
+          <button class="choice-btn selected" data-hero="fox">🦊 Pip the Fox</button>
+          <button class="choice-btn" data-hero="owl">🦉 Luna the Owl</button>
+          <button class="choice-btn" data-hero="bunny">🐰 Bramble</button>
         </div>
 
-        <!-- Character Selection -->
-        <div class="section-label">1. Choose Your Hero</div>
-        <div class="selector-grid" id="charGrid">
-          <div class="select-card active" data-char="fox">
-            <canvas class="preview-canvas" data-preview="fox" width="64" height="64"></canvas>
-            <div class="select-card-title">Pip the Fox</div>
-            <div class="select-card-sub">Swift &amp; Curious</div>
-          </div>
-          <div class="select-card" data-char="owl">
-            <canvas class="preview-canvas" data-preview="owl" width="64" height="64"></canvas>
-            <div class="select-card-title">Luna the Owl</div>
-            <div class="select-card-sub">Starry Flyer</div>
-          </div>
-          <div class="select-card" data-char="bunny">
-            <canvas class="preview-canvas" data-preview="bunny" width="64" height="64"></canvas>
-            <div class="select-card-title">Bramble Bunny</div>
-            <div class="select-card-sub">Hoppy &amp; Bright</div>
-          </div>
+        <div class="section-label">Sky Kingdom</div>
+        <div class="choice-row" id="levelChoices">
+          <button class="choice-btn selected" data-level="0">1. Starry Garden</button>
+          <button class="choice-btn" data-level="1">2. Moonlit Desert</button>
+          <button class="choice-btn" data-level="2">3. Cloud Kingdom</button>
         </div>
 
-        <!-- Level Selection -->
-        <div class="section-label">2. Pick a Sky Kingdom</div>
-        <div class="selector-grid" id="levelGrid">
-          <div class="select-card active" data-level="1">
-            <div style="font-size:22px;">🌸</div>
-            <div class="select-card-title">Starry Garden</div>
-            <div class="select-card-sub">Goal: 150 pts</div>
-          </div>
-          <div class="select-card" data-level="2">
-            <div style="font-size:22px;">🏜️</div>
-            <div class="select-card-title">Moonlit Desert</div>
-            <div class="select-card-sub">Goal: 350 pts</div>
-          </div>
-          <div class="select-card" data-level="3">
-            <div style="font-size:22px;">☁️</div>
-            <div class="select-card-title">Cloud Kingdom</div>
-            <div class="select-card-sub">Goal: 600 pts</div>
-          </div>
+        <div class="badges-box" id="badgeList">
+          <div class="badge" data-badge="garden">🌟 Garden Star</div>
+          <div class="badge" data-badge="desert">🌙 Dune Keeper</div>
+          <div class="badge" data-badge="cloud">✨ Sky Champion</div>
         </div>
 
-        <!-- Quick Legend -->
-        <div class="legend-row">
-          <span class="legend-item">🏮 Lantern +10</span>
-          <span class="legend-item">🌙 Moon +25</span>
-          <span class="legend-item">🌠 Star +50 &amp; Magnet</span>
-          <span class="legend-item">💤 Dodge Sleepy Clouds</span>
-        </div>
-
-        <button id="startBtn" class="btn btn-primary">Start Quest! ✨</button>
-        <div id="controlsHintText" style="font-size:12px; color:#9aa6e8; margin-top:10px;">
-          Move with Finger / Mouse Drag or ◀ ▶ Arrow Keys
-        </div>
+        <button id="playBtn" class="primary-btn">Start Quest</button>
+        <div class="help-tip">Tip: Shooting stars activate a 5.5s Star Magnet!</div>
       </div>
     </div>
 
-    <!-- PAUSE MODAL -->
-    <div id="pauseModal" class="overlay hidden">
-      <div class="modal-card" style="max-width:380px;">
-        <div style="font-size:44px; margin-bottom:6px;">🌙</div>
-        <h2 class="game-title" style="font-size:32px;">Game Paused</h2>
-    <!-- LEVEL COMPLETE / VICTORY & CERTIFICATE MODAL -->
-    <div id="victoryModal" class="overlay hidden">
-      <div class="modal-card" style="max-width:460px;">
-        <div style="font-size:44px; margin-bottom:2px;">🎆🏆🎆</div>
-        <h2 id="victoryTitle" class="game-title" style="font-size:32px;">Level Complete!</h2>
-        <p id="victorySub" class="subtitle">You lit up the Starry Garden!</p>
+    <!-- Level Complete / Game Over Overlay -->
+    <div id="endOverlay" class="overlay hidden">
+      <div class="card">
+        <h1 id="endTitle">Quest Complete!</h1>
+        <p id="endSubtitle" class="subtitle">You lit up the night sky!</p>
 
-        <!-- Printable / Shareable Score & Badge Certificate -->
-        <div class="certificate-box" id="certificateBox">
-          <div class="cert-ribbon">Official Sky Quest Certificate</div>
-          <div id="certHeroLine" class="cert-title">Pip the Fox • Starry Garden</div>
-          <div id="victoryScore" class="cert-score">0</div>
-          <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.8px; color:#6c5994; font-weight:700;">Total Starlight Points</div>
-          <div id="victoryBadgeMsg" class="cert-meta">🏅 Unlocked: Starry Garden Moon Badge!</div>
-          <div id="certModeLine" class="cert-meta" style="font-size:11px; opacity:0.85;">Solo Explorer</div>
+        <div id="certBox" class="cert-box"></div>
+
+        <button id="nextOrRetryBtn" class="primary-btn">Next Kingdom</button>
+        <div class="secondary-row">
+          <button id="copyCertBtn" class="secondary-btn">📋 Copy Score Card</button>
+          <button id="downloadCertBtn" class="secondary-btn">🖼️ Download Card</button>
         </div>
-
-        <div class="cert-actions-row">
-          <button id="copyScoreCardBtn" class="btn btn-secondary btn-compact">📋 Copy Score Card</button>
-          <button id="downloadCertBtn" class="btn btn-secondary btn-compact">🖼️ Download Card</button>
-        </div>
-        <div id="certStatusMsg" class="status-toast"></div>
-
-        <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
-          <button id="nextLevelBtn" class="btn btn-primary">Next Kingdom ✨</button>
-          <button id="homeFromVictoryBtn" class="btn btn-secondary">Back to Menu 🏠</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- GENTLE TRY AGAIN MODAL -->
-    <div id="gameOverModal" class="overlay hidden">
-      <div class="modal-card" style="max-width:420px;">
-        <div style="font-size:46px; margin-bottom:4px;">💤☁️</div>
-        <h2 class="game-title" style="font-size:32px;">Sleepy Time!</h2>
-        <p class="subtitle">Those puffy clouds made your hero sleepy! Ready to try again?</p>
-
-        <div class="stats-strip" style="flex-direction:column; gap:4px;">
-          <div style="font-size:13px; color:#cbd5ff;">SCORE REACHED</div>
-          <div id="gameOverScore" style="font-size:30px; font-weight:700; color:#ffd56b;">0</div>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:12px; margin-top:12px;">
-          <button id="retryBtn" class="btn btn-primary">Try Again! 🔄</button>
-          <button id="homeFromOverBtn" class="btn btn-secondary">Back to Menu 🏠</button>
+        <div class="secondary-row">
+          <button id="replayBtn" class="secondary-btn">↻ Play Again</button>
+          <button id="homeBtn" class="secondary-btn">🏠 Main Menu</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    /* ==========================================================================
-       1. WEB AUDIO SYNTHESIZER (CHIMES, FANFARES & AMBIENT LULLABY LOOP)
-       ========================================================================== */
-    class SoundEngine {
-      constructor() {
-        this.ctx = null;
-        this.muted = false;
-        this.musicEnabled = true;
-        this.musicTimer = null;
-        this.stepIndex = 0;
-      }
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
 
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) {
-            this.ctx = new AudioCtx();
-          }
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-        if (this.musicEnabled && !this.musicTimer) {
-          this.startMusicLoop();
-        }
-      }
+    const LEVELS = [
+      { name: 'Starry Garden', goal: 150, fallSpeed: 1.85, spawnMs: 820, cloudChance: 0.16, top: '#141738', mid: '#26245e', bot: '#3e2d69' },
+      { name: 'Moonlit Desert', goal: 350, fallSpeed: 2.35, spawnMs: 690, cloudChance: 0.22, top: '#181436', mid: '#3b2157', bot: '#7a3e48' },
+      { name: 'Cloud Kingdom', goal: 600, fallSpeed: 2.85, spawnMs: 580, cloudChance: 0.26, top: '#11193b', mid: '#253875', bot: '#564787' }
+    ];
 
-      toggleMute() {
-        this.muted = !this.muted;
-        return this.muted;
-      }
-
-      toggleMusic() {
-        this.musicEnabled = !this.musicEnabled;
-        if (this.musicEnabled) {
-          this.init();
-          this.startMusicLoop();
-        } else {
-          this.stopMusicLoop();
-        }
-        return this.musicEnabled;
-      }
-
-      startMusicLoop() {
-        if (this.musicTimer) clearInterval(this.musicTimer);
-        // Gentle dreamy lullaby / twilight adventure pattern in C major pentatonic
-        const melody = [
-          261.63, 329.63, 392.00, 523.25,
-          440.00, 392.00, 329.63, 293.66,
-          261.63, 392.00, 523.25, 659.25,
-          587.33, 523.25, 392.00, 329.63
-        ];
-
-        this.musicTimer = setInterval(() => {
-          if (this.muted || !this.musicEnabled || !this.ctx || this.ctx.state !== 'running') {
-            return;
-          }
-          if (gameState !== 'playing' && gameState !== 'menu') {
-            return;
-          }
-          const freq = melody[this.stepIndex % melody.length];
-          this.stepIndex += 1;
-          this.playTone(freq, 'sine', 0.65, 0.042, 0);
-        }, 560);
-      }
-
-      stopMusicLoop() {
-        if (this.musicTimer) {
-          clearInterval(this.musicTimer);
-          this.musicTimer = null;
-        }
-      }
-
-      playTone(freq, type = 'sine', duration = 0.25, gainVal = 0.16, delay = 0) {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-
-        try {
-          const now = this.ctx.currentTime + delay;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.02);
-        } catch (e) {
-          // Ignore audio restrictions if triggered before gesture
-        }
-      }
-
-      playCatch(combo = 1, isMoon = false) {
-        // Pentatonic scale notes for pleasant musical chimes
-        const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
-        const baseFreq = scale[Math.min(combo - 1, scale.length - 1)];
-        this.playTone(baseFreq, 'sine', 0.28, 0.16, 0);
-        if (isMoon) {
-          this.playTone(baseFreq * 1.5, 'triangle', 0.35, 0.14, 0.07);
-        }
-      }
-
-      playStarPower() {
-        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-        notes.forEach((n, idx) => {
-          this.playTone(n, 'triangle', 0.3, 0.15, idx * 0.06);
-        });
-      }
-
-      playHeart() {
-        this.playTone(659.25, 'sine', 0.22, 0.16, 0);
-        this.playTone(880.0, 'sine', 0.32, 0.18, 0.09);
-      }
-
-      playCloudBoing() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        try {
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
-
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.3);
-        } catch (e) {}
-      }
-
-      playVictory() {
-        const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-        const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
-        fanfare.forEach((freq, i) => {
-          this.playTone(freq, 'triangle', 0.38, 0.18, times[i]);
-        });
-      }
-    }
-
-    const sound = new SoundEngine();
-
-    /* ==========================================================================
-       2. GAME CONFIGURATION & PERSISTENT STORAGE
-       ========================================================================== */
-    const LEVELS = {
-      1: {
-        name: 'Starry Garden',
-        goal: 150,
-        spawnInterval: 1.05,
-        baseSpeed: 135,
-        cloudChance: 0.16,
-        skyTop: '#161b4c',
-        skyMid: '#242c6e',
-        skyBot: '#183659',
-        hillColor: '#122942',
-        badgeId: 'badge1',
-        badgeTitle: 'Starry Garden Moon Badge'
-      },
-      2: {
-        name: 'Moonlit Desert',
-        goal: 350,
-        spawnInterval: 0.88,
-        baseSpeed: 175,
-        cloudChance: 0.22,
-        skyTop: '#1b1645',
-        skyMid: '#3a2466',
-        skyBot: '#5c3463',
-        hillColor: '#2d1a3e',
-        badgeId: 'badge2',
-        badgeTitle: 'Moonlit Desert Moon Badge'
-      },
-      3: {
-        name: 'Cloud Kingdom',
-        goal: 600,
-        spawnInterval: 0.74,
-        baseSpeed: 215,
-        cloudChance: 0.26,
-        skyTop: '#0d143d',
-        skyMid: '#1f3673',
-        skyBot: '#395b9e',
-        hillColor: '#1d3263',
-        badgeId: 'badge3',
-        badgeTitle: 'Cloud Kingdom Gold Moon Badge'
-      }
+    const HEROES = {
+      fox: { name: 'Pip the Fox', main: '#ff8a47', accent: '#fff4e6' },
+      owl: { name: 'Luna the Owl', main: '#9f8cff', accent: '#f3efff' },
+      bunny: { name: 'Bramble the Bunny', main: '#ff9ec7', accent: '#fff5fa' }
     };
 
     const STORAGE_KEY = 'lantern_moon_quest_save_v1';
+    let saveData = loadSave();
 
-    function loadSaveData() {
+    let state = {
+      running: false,
+      mode: '1p',
+      hero: 'fox',
+      levelIndex: 0,
+      score: 0,
+      lives: 5,
+      magnetTimer: 0,
+      spawnTimer: 0,
+      items: [],
+      particles: [],
+      fireworks: [],
+      stars: [],
+      players: []
+    };
+
+    let keys = {};
+    let pointerActive = false;
+
+    // Web Audio API Synthesizer (SFX + Lullaby Loop)
+    let audioCtx = null;
+    let sfxEnabled = true;
+    let musicEnabled = true;
+    let lullabyTimer = null;
+    let lullabyStep = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration = 0.16, type = 'sine', gainPeak = 0.08, delay = 0) {
+      if (!sfxEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playCatchSound(kind) {
+      if (kind === 'moon') {
+        playTone(587.33, 0.16, 'triangle', 0.09, 0);
+        playTone(880, 0.22, 'sine', 0.09, 0.07);
+      } else if (kind === 'star') {
+        playTone(659.25, 0.14, 'triangle', 0.1, 0);
+        playTone(987.77, 0.16, 'sine', 0.1, 0.07);
+        playTone(1318.5, 0.25, 'sine', 0.09, 0.14);
+      } else if (kind === 'heart') {
+        playTone(523.25, 0.15, 'sine', 0.09, 0);
+        playTone(783.99, 0.22, 'triangle', 0.09, 0.08);
+      } else {
+        playTone(523.25, 0.14, 'sine', 0.08, 0);
+        playTone(659.25, 0.16, 'triangle', 0.07, 0.06);
+      }
+    }
+
+    function playBumpSound() {
+      playTone(210, 0.18, 'sawtooth', 0.06, 0);
+      playTone(165, 0.2, 'triangle', 0.06, 0.06);
+    }
+
+    function playWinFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => playTone(n, 0.24, 'triangle', 0.09, idx * 0.11));
+    }
+
+    const lullabyNotes = [261.63, 329.63, 392.0, 523.25, 493.88, 392.0, 329.63, 293.66];
+    function startLullaby() {
+      stopLullaby();
+      if (!musicEnabled) return;
+      lullabyTimer = setInterval(() => {
+        if (!musicEnabled || !audioCtx || audioCtx.state !== 'running') return;
+        const freq = lullabyNotes[lullabyStep % lullabyNotes.length];
+        lullabyStep++;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.025, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.7);
+      }, 720);
+    }
+
+    function stopLullaby() {
+      if (lullabyTimer) {
+        clearInterval(lullabyTimer);
+        lullabyTimer = null;
+      }
+    }
+
+    function loadSave() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return { bestScore: 0, badges: { 1: false, 2: false, 3: false } };
+      return { best: 0, badges: [] };
     }
 
-    function writeSaveData(data) {
+    function persistSave() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
       } catch (e) {}
     }
 
-    let saveData = loadSaveData();
+    function unlockBadge(id) {
+      if (!saveData.badges.includes(id)) {
+        saveData.badges.push(id);
+        persistSave();
+      }
+      refreshBadgesUI();
+    }
 
-    const HERO_NAMES = {
-      fox: 'Pip the Fox',
-      owl: 'Luna the Owl',
-      bunny: 'Bramble Bunny'
-    };
+    function refreshBadgesUI() {
+      document.querySelectorAll('#badgeList .badge').forEach((el) => {
+        el.classList.toggle('unlocked', saveData.badges.includes(el.dataset.badge));
+      });
+      document.getElementById('hudBest').textContent = saveData.best;
+    }
 
-    /* ==========================================================================
-       3. CANVAS SETUP & RESPONSIVE RESIZING
-       ========================================================================== */
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    function resizeCanvas() {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      if (player) {
-        player.y = height - Math.max(78, height * 0.12);
-        player.x = Math.max(player.radius, Math.min(width - player.radius, player.x));
-      }
-      if (player2) {
-        player2.y = height - Math.max(78, height * 0.12);
-        player2.x = Math.max(player2.radius, Math.min(width - player2.radius, player2.x));
-      }
+      initStars();
+      positionPlayers();
     }
 
-    window.addEventListener('resize', resizeCanvas);
+    function initStars() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      state.stars = Array.from({ length: 55 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h * 0.82,
+        r: 1 + Math.random() * 2.2,
+        twinkle: Math.random() * Math.PI * 2
+      }));
+    }
 
-    /* ==========================================================================
-       4. CUSTOM CANVAS CHARACTER ARTIST (PIP, LUNA, BRAMBLE)
-       ========================================================================== */
-    function drawHeroCharacter(c, type, x, y, scale = 1, time = 0, invuln = false) {
-      if (invuln && Math.floor(time * 16) % 2 === 0) return;
-
-      c.save();
-      c.translate(x, y);
-      c.scale(scale, scale);
-
-      // Gentle floating bob animation
-      const bob = Math.sin(time * 5) * 3;
-      c.translate(0, bob);
-
-      // Soft magical aura under hero
-      const aura = c.createRadialGradient(0, 6, 4, 0, 6, 44);
-      aura.addColorStop(0, 'rgba(255, 224, 130, 0.45)');
-      aura.addColorStop(1, 'rgba(255, 224, 130, 0)');
-      c.fillStyle = aura;
-      c.beginPath();
-      c.arc(0, 6, 44, 0, Math.PI * 2);
-      c.fill();
-
-      if (type === 'fox') {
-        // Tail
-        c.fillStyle = '#ff7b39';
-        c.beginPath();
-        c.ellipse(24, 14, 14, 8, -0.4, 0, Math.PI * 2);
-        c.fill();
-        c.fillStyle = '#fff5e4';
-        c.beginPath();
-        c.arc(34, 10, 6, 0, Math.PI * 2);
-        c.fill();
-
-        // Ears
-        c.fillStyle = '#ff7b39';
-        c.beginPath();
-        c.moveTo(-20, -10); c.lineTo(-26, -34); c.lineTo(-6, -20); c.closePath();
-        c.moveTo(20, -10); c.lineTo(26, -34); c.lineTo(6, -20); c.closePath();
-        c.fill();
-
-        // Inner Ears
-        c.fillStyle = '#3b2314';
-        c.beginPath();
-        c.moveTo(-18, -14); c.lineTo(-22, -28); c.lineTo(-10, -20); c.closePath();
-        c.moveTo(18, -14); c.lineTo(22, -28); c.lineTo(10, -20); c.closePath();
-        c.fill();
-
-        // Head & Body
-        c.fillStyle = '#ff8c42';
-        c.beginPath();
-        c.arc(0, 0, 24, 0, Math.PI * 2);
-        c.fill();
-
-        // White cheeks
-        c.fillStyle = '#fff8ee';
-        c.beginPath();
-        c.arc(-11, 7, 11, 0, Math.PI * 2);
-        c.arc(11, 7, 11, 0, Math.PI * 2);
-        c.fill();
-
-        // Eyes & Nose
-        c.fillStyle = '#1e1b2e';
-        c.beginPath();
-        c.arc(-8, -2, 3.2, 0, Math.PI * 2);
-        c.arc(8, -2, 3.2, 0, Math.PI * 2);
-        c.arc(0, 5, 3.5, 0, Math.PI * 2);
-        c.fill();
-
-        // Eye sparkles
-        c.fillStyle = '#ffffff';
-        c.beginPath();
-        c.arc(-9, -3, 1.2, 0, Math.PI * 2);
-        c.arc(7, -3, 1.2, 0, Math.PI * 2);
-        c.fill();
-
-      } else if (type === 'owl') {
-        // Wings
-        const wingFlap = Math.sin(time * 9) * 0.22;
-        c.fillStyle = '#7c6bc4';
-        c.save();
-        c.translate(-22, 4);
-        c.rotate(wingFlap);
-        c.beginPath();
-        c.ellipse(0, 0, 9, 16, 0.3, 0, Math.PI * 2);
-        c.fill();
-        c.restore();
-
-        c.save();
-        c.translate(22, 4);
-        c.rotate(-wingFlap);
-        c.beginPath();
-        c.ellipse(0, 0, 9, 16, -0.3, 0, Math.PI * 2);
-        c.fill();
-        c.restore();
-
-        // Body
-        c.fillStyle = '#9b8ce2';
-        c.beginPath();
-        c.arc(0, 2, 24, 0, Math.PI * 2);
-        c.fill();
-
-        // Ear tufts
-        c.beginPath();
-        c.moveTo(-18, -14); c.lineTo(-22, -30); c.lineTo(-8, -20); c.closePath();
-        c.moveTo(18, -14); c.lineTo(22, -30); c.lineTo(8, -20); c.closePath();
-        c.fill();
-
-        // Belly patch
-        c.fillStyle = '#efeaff';
-        c.beginPath();
-        c.arc(0, 10, 14, 0, Math.PI * 2);
-        c.fill();
-
-        // Big Owl Eyes
-        c.fillStyle = '#fff5cc';
-        c.beginPath();
-        c.arc(-9, -4, 8.5, 0, Math.PI * 2);
-        c.arc(9, -4, 8.5, 0, Math.PI * 2);
-        c.fill();
-
-        c.fillStyle = '#1d1936';
-        c.beginPath();
-        c.arc(-9, -4, 4, 0, Math.PI * 2);
-        c.arc(9, -4, 4, 0, Math.PI * 2);
-        c.fill();
-
-        // Cute golden beak
-        c.fillStyle = '#ffbe3b';
-        c.beginPath();
-        c.moveTo(-4, 2); c.lineTo(4, 2); c.lineTo(0, 8); c.closePath();
-        c.fill();
-
+    function positionPlayers() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const y = h - 78;
+      if (!state.players.length) return;
+      if (state.players.length === 1) {
+        state.players[0].y = y;
+        if (!state.players[0].x) state.players[0].x = w * 0.5;
       } else {
-        // Bramble the Bunny
-        // Long Ears
-        c.fillStyle = '#fff6eb';
-        c.beginPath();
-        c.ellipse(-10, -26, 6, 17, -0.15, 0, Math.PI * 2);
-        c.ellipse(10, -26, 6, 17, 0.15, 0, Math.PI * 2);
-        c.fill();
-
-        c.fillStyle = '#ffadc6';
-        c.beginPath();
-        c.ellipse(-10, -26, 3, 12, -0.15, 0, Math.PI * 2);
-        c.ellipse(10, -26, 3, 12, 0.15, 0, Math.PI * 2);
-        c.fill();
-
-        // Head
-        c.fillStyle = '#fff6eb';
-        c.beginPath();
-        c.arc(0, 2, 23, 0, Math.PI * 2);
-        c.fill();
-
-        // Rosy cheeks
-        c.fillStyle = 'rgba(255, 143, 177, 0.55)';
-        c.beginPath();
-        c.arc(-13, 6, 5, 0, Math.PI * 2);
-        c.arc(13, 6, 5, 0, Math.PI * 2);
-        c.fill();
-
-        // Eyes & Pink Nose
-        c.fillStyle = '#241c35';
-        c.beginPath();
-        c.arc(-8, -1, 3.2, 0, Math.PI * 2);
-        c.arc(8, -1, 3.2, 0, Math.PI * 2);
-        c.fill();
-
-        c.fillStyle = '#ff7aa2';
-        c.beginPath();
-        c.arc(0, 5, 3.2, 0, Math.PI * 2);
-        c.fill();
-      }
-
-      // Woven Lantern Basket held in front
-      c.fillStyle = '#c97a3d';
-      c.strokeStyle = '#ffd56b';
-      c.lineWidth = 2;
-      c.beginPath();
-      c.roundRect(-22, 16, 44, 14, 7);
-      c.fill();
-      c.stroke();
-
-      c.restore();
-    }
-
-    // Render static mini previews on Start Screen character cards
-    function renderCharacterPreviews() {
-      document.querySelectorAll('.preview-canvas').forEach((pCanvas) => {
-        const pCtx = pCanvas.getContext('2d');
-        const charType = pCanvas.getAttribute('data-preview');
-        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-        drawHeroCharacter(pCtx, charType, 32, 36, 0.72, 0.4, false);
-      });
-    }
-
-    /* ==========================================================================
-       5. GAME STATE & ENTITIES
-       ========================================================================== */
-    let gameState = 'menu'; // 'menu', 'playing', 'paused', 'victory', 'gameover'
-    let selectedChar = 'fox';
-    let partnerChar = 'owl';
-    let gameMode = '1p'; // '1p' or '2p'
-    let currentLevel = 1;
-
-    let score = 0;
-    let levelScore = 0;
-    let hearts = 3;
-    let combo = 0;
-    let magnetTimer = 0;
-    let invulnTimer = 0;
-    let spawnTimer = 0;
-    let elapsedTime = 0;
-
-    const player = {
-      x: width / 2,
-      y: height - 90,
-      radius: 32,
-      speed: 520,
-      targetX: null
-    };
-
-    const player2 = {
-      x: width * 0.65,
-      y: height - 90,
-      radius: 32,
-      speed: 520,
-      targetX: null
-    };
-
-    let bgStars = [];
-    let bgLanterns = [];
-    let fallingItems = [];
-    let particles = [];
-    let floatingTexts = [];
-    let fireworks = [];
-
-    function initBackground() {
-      bgStars = [];
-      for (let i = 0; i < 75; i++) {
-        bgStars.push({
-          x: Math.random() * width,
-          y: Math.random() * height * 0.85,
-          r: Math.random() * 2.1 + 0.6,
-          phase: Math.random() * Math.PI * 2,
-          speed: Math.random() * 2 + 1
-        });
-      }
-
-      bgLanterns = [];
-      for (let i = 0; i < 10; i++) {
-        bgLanterns.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          size: Math.random() * 10 + 8,
-          vy: -(Math.random() * 14 + 8),
-          sway: Math.random() * Math.PI * 2
-        });
+        state.players[0].y = y;
+        state.players[1].y = y;
+        if (!state.players[0].x) state.players[0].x = w * 0.36;
+        if (!state.players[1].x) state.players[1].x = w * 0.64;
       }
     }
 
-    /* ==========================================================================
-       6. INPUT CONTROLS (TOUCH / MOUSE DRAG & KEYBOARD ARROWS + A/D FOR P2)
-       ========================================================================== */
-    const keys = { left: false, right: false, p2Left: false, p2Right: false };
-    let isPointerDown = false;
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') keys.left = true;
-      if (e.key === 'ArrowRight') keys.right = true;
-      if (gameMode === '1p') {
-        if (e.key === 'a' || e.key === 'A') keys.left = true;
-        if (e.key === 'd' || e.key === 'D') keys.right = true;
+    function setupPlayers() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const y = h - 78;
+      const heroObj = HEROES[state.hero] || HEROES.fox;
+      if (state.mode === '2p') {
+        state.players = [
+          { id: 1, x: w * 0.36, y, vx: 0, heroKey: state.hero, color: heroObj.main, accent: heroObj.accent },
+          { id: 2, x: w * 0.64, y, vx: 0, heroKey: state.hero === 'owl' ? 'fox' : 'owl', color: '#7cf2c8', accent: '#eafff7' }
+        ];
       } else {
-        if (e.key === 'a' || e.key === 'A') keys.p2Left = true;
-        if (e.key === 'd' || e.key === 'D') keys.p2Right = true;
+        state.players = [
+          { id: 1, x: w * 0.5, y, vx: 0, heroKey: state.hero, color: heroObj.main, accent: heroObj.accent }
+        ];
       }
-      if (e.key === 'Escape' && gameState === 'playing') pauseGame();
-    });
-
-    window.addEventListener('keyup', (e) => {
-      if (e.key === 'ArrowLeft') keys.left = false;
-      if (e.key === 'ArrowRight') keys.right = false;
-      if (e.key === 'a' || e.key === 'A') {
-        keys.left = false;
-        keys.p2Left = false;
-      }
-      if (e.key === 'd' || e.key === 'D') {
-        keys.right = false;
-        keys.p2Right = false;
-      }
-    });
-
-    function updatePointerPosition(clientX) {
-      const rect = canvas.getBoundingClientRect();
-      player.targetX = clientX - rect.left;
     }
 
-    canvas.addEventListener('mousedown', (e) => {
-      if (gameState !== 'playing') return;
-      isPointerDown = true;
-      updatePointerPosition(e.clientX);
-    });
+    function startLevel(lvlIdx, resetScore = false) {
+      ensureAudio();
+      if (musicEnabled) startLullaby();
 
-    window.addEventListener('mousemove', (e) => {
-      if (!isPointerDown || gameState !== 'playing') return;
-      updatePointerPosition(e.clientX);
-    });
-
-    window.addEventListener('mouseup', () => {
-      isPointerDown = false;
-      player.targetX = null;
-    });
-
-    canvas.addEventListener('touchstart', (e) => {
-      if (gameState !== 'playing') return;
-      isPointerDown = true;
-      if (e.touches.length > 0) {
-        updatePointerPosition(e.touches[0].clientX);
+      state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, lvlIdx));
+      if (resetScore || state.levelIndex === 0) {
+        state.score = 0;
+        state.lives = 5;
       }
-    }, { passive: true });
+      state.magnetTimer = 0;
+      state.spawnTimer = 0;
+      state.items = [];
+      state.particles = [];
+      state.fireworks = [];
+      state.running = true;
 
-    canvas.addEventListener('touchmove', (e) => {
-      if (!isPointerDown || gameState !== 'playing') return;
-      if (e.touches.length > 0) {
-        updatePointerPosition(e.touches[0].clientX);
-      }
-    }, { passive: true });
+      setupPlayers();
+      updateHUD();
 
-    canvas.addEventListener('touchend', () => {
-      isPointerDown = false;
-      player.targetX = null;
-    });
+      document.getElementById('startOverlay').classList.add('hidden');
+      document.getElementById('endOverlay').classList.add('hidden');
+    }
 
-    /* ==========================================================================
-       7. SPAWNING ITEMS & PARTICLE EFFECTS
-       ========================================================================== */
+    function updateHUD() {
+      const lvl = LEVELS[state.levelIndex];
+      document.getElementById('hudScore').textContent = state.score;
+      document.getElementById('hudGoal').textContent = lvl.goal;
+      document.getElementById('hudLevelName').textContent = lvl.name;
+      document.getElementById('hudLives').textContent = Math.max(0, state.lives);
+      document.getElementById('hudBest').textContent = saveData.best;
+    }
+
     function spawnItem() {
-      const cfg = LEVELS[currentLevel];
+      const w = window.innerWidth;
+      const lvl = LEVELS[state.levelIndex];
       const roll = Math.random();
-      let type = 'lantern';
+      let kind = 'lantern';
+      let pts = 10;
+      let r = 22;
 
-      if (roll < cfg.cloudChance) {
-        type = 'cloud';
-      } else if (roll < cfg.cloudChance + 0.06 && hearts < 3) {
-        type = 'heart';
-      } else if (roll < cfg.cloudChance + 0.14) {
-        type = 'star';
-      } else if (roll < cfg.cloudChance + 0.42) {
-        type = 'moon';
-      } else {
-        type = 'lantern';
+      if (roll < lvl.cloudChance) {
+        kind = 'cloud';
+        pts = 0;
+        r = 26;
+      } else if (roll < lvl.cloudChance + 0.1) {
+        kind = 'star';
+        pts = 50;
+        r = 21;
+      } else if (roll < lvl.cloudChance + 0.18 && state.lives < 5) {
+        kind = 'heart';
+        pts = 15;
+        r = 18;
+      } else if (roll < lvl.cloudChance + 0.44) {
+        kind = 'moon';
+        pts = 25;
+        r = 22;
       }
 
-      const margin = 36;
-      fallingItems.push({
-        type,
-        x: margin + Math.random() * (width - margin * 2),
+      state.items.push({
+        kind,
+        pts,
+        r,
+        x: 42 + Math.random() * Math.max(80, w - 84),
         y: -36,
-        vy: cfg.baseSpeed * (0.85 + Math.random() * 0.35),
-        swayOffset: Math.random() * Math.PI * 2,
-        swayAmp: type === 'cloud' ? 35 : 22,
-        radius: type === 'cloud' ? 28 : 22,
-        rotation: 0
+        vy: lvl.fallSpeed + Math.random() * 0.9,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 1.5 + Math.random() * 1.4
       });
     }
 
-    function burstParticles(x, y, color, count = 16) {
+    function burstParticles(x, y, color, count = 14) {
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
-        const speed = 60 + Math.random() * 140;
-        particles.push({
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const spd = 1.5 + Math.random() * 3.8;
+        state.particles.push({
           x,
           y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          r: 2.5 + Math.random() * 3.5,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
           color,
-          life: 0.55 + Math.random() * 0.25,
-          maxLife: 0.8
+          r: 2.5 + Math.random() * 3
         });
       }
     }
 
-    function addFloatingText(x, y, text, color = '#ffd56b') {
-      floatingTexts.push({
-        x,
-        y,
-        text,
-        color,
-        life: 0.95
-      });
-    }
-
-    function launchFirework() {
-      const colors = ['#ffd56b', '#ff7eb3', '#7afcff', '#9effa9', '#ff9f43'];
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      burstParticles(
-        width * (0.2 + Math.random() * 0.6),
-        height * (0.18 + Math.random() * 0.38),
-        color,
-        28
-      );
-    }
-
-    /* ==========================================================================
-       8. HUD & UI UPDATES
-       ========================================================================== */
-    function updateHUD() {
-      const cfg = LEVELS[currentLevel];
-      document.getElementById('scoreText').textContent = score;
-      document.getElementById('levelBadgeText').textContent = `Lv ${currentLevel}`;
-      document.getElementById('goalText').textContent = `${Math.min(levelScore, cfg.goal)}/${cfg.goal}`;
-
-      const pct = Math.min(100, (levelScore / cfg.goal) * 100);
-      document.getElementById('goalProgress').style.width = `${pct}%`;
-
-      const comboPill = document.getElementById('comboPill');
-      if (combo >= 2) {
-        comboPill.classList.remove('hidden');
-        document.getElementById('comboText').textContent = `x${combo}`;
-      } else {
-        comboPill.classList.add('hidden');
-      }
-
-      const heartEls = document.querySelectorAll('#heartsDisplay .heart-icon');
-      heartEls.forEach((el, idx) => {
-        if (idx < hearts) {
-          el.classList.remove('heart-lost');
-        } else {
-          el.classList.add('heart-lost');
-        }
-      });
-
-      const magnetBanner = document.getElementById('magnetBanner');
-      if (magnetTimer > 0 && gameState === 'playing') {
-        magnetBanner.classList.remove('hidden');
-      } else {
-        magnetBanner.classList.add('hidden');
+    function spawnFirework() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const cx = 80 + Math.random() * Math.max(100, w - 160);
+      const cy = 70 + Math.random() * Math.max(80, h * 0.42);
+      const colors = ['#ffd464', '#ff88c2', '#7cf2c8', '#9f8cff', '#ff9e6d'];
+      const col = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 24; i++) {
+        const a = (Math.PI * 2 * i) / 24;
+        const sp = 2 + Math.random() * 4.5;
+        state.fireworks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: 1,
+          color: col
+        });
       }
     }
 
-    function refreshMenuStats() {
-      document.getElementById('bestScoreDisplay').textContent = saveData.bestScore;
-      [1, 2, 3].forEach((lvl) => {
-        const badgeEl = document.getElementById(`badge${lvl}`);
-        if (saveData.badges[lvl]) {
-          badgeEl.classList.add('earned');
-        } else {
-          badgeEl.classList.remove('earned');
-        }
-      });
-    }
-
-    /* ==========================================================================
-       9. GAME FLOW CONTROLLERS (START, PAUSE, VICTORY, GAME OVER)
-       ========================================================================== */
-    function startLevel(lvl, resetTotalScore = false) {
-      sound.init();
-      currentLevel = lvl;
-      if (resetTotalScore) {
-        score = 0;
-      }
-      levelScore = 0;
-      hearts = 3;
-      combo = 0;
-      magnetTimer = 0;
-      invulnTimer = 0;
-      spawnTimer = 0.2;
-      fallingItems = [];
-      particles = [];
-      floatingTexts = [];
-      fireworks = [];
-
-      player.x = width / 2;
-      player.y = height - Math.max(78, height * 0.12);
-      player.targetX = null;
-
-      player2.x = Math.min(width - player2.radius - 10, width * 0.5 + 75);
-      player2.y = height - Math.max(78, height * 0.12);
-      player2.targetX = null;
-
-      const coopTag = document.getElementById('coopHudTag');
-      if (gameMode === '2p') {
-        coopTag.classList.remove('hidden');
-      } else {
-        coopTag.classList.add('hidden');
-      }
-
-      document.getElementById('certStatusMsg').textContent = '';
-      document.getElementById('startModal').classList.add('hidden');
-      document.getElementById('pauseModal').classList.add('hidden');
-      document.getElementById('victoryModal').classList.add('hidden');
-      document.getElementById('gameOverModal').classList.add('hidden');
-      document.getElementById('hud').classList.remove('hidden');
-
-      gameState = 'playing';
-      updateHUD();
-    }
-
-    function pauseGame() {
-      if (gameState !== 'playing') return;
-      gameState = 'paused';
-      document.getElementById('pauseModal').classList.remove('hidden');
-      document.getElementById('magnetBanner').classList.add('hidden');
-    }
-
-    function resumeGame() {
-      if (gameState !== 'paused') return;
-      document.getElementById('pauseModal').classList.add('hidden');
-      gameState = 'playing';
-      updateHUD();
-    }
-
-    function returnToMenu() {
-      gameState = 'menu';
-      document.getElementById('hud').classList.add('hidden');
-      document.getElementById('magnetBanner').classList.add('hidden');
-      document.getElementById('pauseModal').classList.add('hidden');
-      document.getElementById('victoryModal').classList.add('hidden');
-      document.getElementById('gameOverModal').classList.add('hidden');
-      document.getElementById('startModal').classList.remove('hidden');
-      refreshMenuStats();
-    }
-
-    function triggerVictory() {
-      gameState = 'victory';
-      sound.playVictory();
-      document.getElementById('magnetBanner').classList.add('hidden');
-
-      // Update save data
-      if (score > saveData.bestScore) {
-        saveData.bestScore = score;
-      }
-      saveData.badges[currentLevel] = true;
-      writeSaveData(saveData);
-
-      const cfg = LEVELS[currentLevel];
-      document.getElementById('victoryTitle').textContent =
-        currentLevel === 3 ? 'Quest Master! 👑' : `${cfg.name} Cleared!`;
-      document.getElementById('victorySub').textContent =
-        currentLevel === 3
-          ? 'You lit up all three Sky Kingdoms!'
-          : `Wonderful job! Ready for the next sky adventure?`;
-      document.getElementById('victoryScore').textContent = score;
-      document.getElementById('victoryBadgeMsg').textContent = `🏅 Unlocked: ${cfg.badgeTitle}!`;
-
-      const heroLabel = gameMode === '2p'
-        ? `${HERO_NAMES[selectedChar]} & ${HERO_NAMES[partnerChar]}`
-        : HERO_NAMES[selectedChar];
-      document.getElementById('certHeroLine').textContent = `${heroLabel} • ${cfg.name}`;
-      document.getElementById('certModeLine').textContent =
-        gameMode === '2p' ? '2-Player Co-op Team' : '1-Player Starlight Quest';
-
-      const nextBtn = document.getElementById('nextLevelBtn');
-      nextBtn.textContent = currentLevel < 3 ? `Enter ${LEVELS[currentLevel + 1].name} ✨` : 'Play Again from Level 1 ✨';
-
-      document.getElementById('victoryModal').classList.remove('hidden');
-
-      // Launch celebratory fireworks
-      for (let i = 0; i < 5; i++) {
-        setTimeout(() => launchFirework(), i * 320);
-      }
-    }
-
-    function triggerGameOver() {
-      gameState = 'gameover';
-      document.getElementById('magnetBanner').classList.add('hidden');
-      if (score > saveData.bestScore) {
-        saveData.bestScore = score;
-        writeSaveData(saveData);
-      }
-      document.getElementById('gameOverScore').textContent = score;
-      document.getElementById('gameOverModal').classList.remove('hidden');
-    }
-
-    /* ==========================================================================
-       10. UPDATE & RENDER LOOP (60 FPS)
-       ========================================================================== */
     function update(dt) {
-      elapsedTime += dt;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const lvl = LEVELS[state.levelIndex];
 
-      // Animate distant floating lanterns
-      bgLanterns.forEach((bl) => {
-        bl.y += bl.vy * dt;
-        bl.x += Math.sin(elapsedTime + bl.sway) * 8 * dt;
-        if (bl.y < -30) {
-          bl.y = height + 30;
-          bl.x = Math.random() * width;
-        }
+      state.stars.forEach((s) => {
+        s.twinkle += dt * 2.4;
       });
 
-      // Update particle bursts
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += 120 * dt;
-        p.life -= dt;
-        if (p.life <= 0) particles.splice(i, 1);
-      }
-      // Player 1 Movement (Keyboard or Touch/Mouse)
-      if (keys.left) {
-        player.x -= player.speed * dt;
-        player.targetX = null;
-      }
-      if (keys.right) {
-        player.x += player.speed * dt;
-        player.targetX = null;
-      }
-      if (player.targetX !== null) {
-        const diff = player.targetX - player.x;
-        player.x += diff * Math.min(1, dt * 14);
-      }
-      player.x = Math.max(player.radius + 6, Math.min(width - player.radius - 6, player.x));
-
-      // Player 2 Movement in Co-op Mode (A / D keys)
-      if (gameMode === '2p') {
-        if (keys.p2Left) player2.x -= player2.speed * dt;
-        if (keys.p2Right) player2.x += player2.speed * dt;
-        player2.x = Math.max(player2.radius + 6, Math.min(width - player2.radius - 6, player2.x));
+      if (!state.running) {
+        state.fireworks.forEach((f) => {
+          f.x += f.vx;
+          f.y += f.vy;
+          f.vy += 0.05;
+          f.life -= dt * 0.9;
+        });
+        state.fireworks = state.fireworks.filter((f) => f.life > 0);
+        if (Math.random() < dt * 2.2) spawnFirework();
+        return;
       }
 
-      // Spawn falling items
-      const cfg = LEVELS[currentLevel];
-      spawnTimer -= dt;
-      if (spawnTimer <= 0) {
+      if (state.magnetTimer > 0) {
+        state.magnetTimer = Math.max(0, state.magnetTimer - dt);
+      }
+
+      // Player movement
+      const speed = 7.4;
+      if (state.players[0]) {
+        const p1 = state.players[0];
+        let dir1 = 0;
+        if (keys['ArrowLeft']) dir1 -= 1;
+        if (keys['ArrowRight']) dir1 += 1;
+        if (state.mode === '2p' && dir1 === 0) {
+          // keep p1 responsive to arrows
+        }
+        if (dir1 !== 0) {
+          p1.x += dir1 * speed;
+        }
+        p1.x = Math.max(36, Math.min(w - 36, p1.x));
+      }
+
+      if (state.mode === '2p' && state.players[1]) {
+        const p2 = state.players[1];
+        let dir2 = 0;
+        if (keys['KeyA'] || keys['a']) dir2 -= 1;
+        if (keys['KeyD'] || keys['d']) dir2 += 1;
+        p2.x += dir2 * speed;
+        p2.x = Math.max(36, Math.min(w - 36, p2.x));
+      }
+
+      state.spawnTimer += dt * 1000;
+      if (state.spawnTimer >= lvl.spawnMs) {
+        state.spawnTimer = 0;
         spawnItem();
-        spawnTimer = cfg.spawnInterval * (0.8 + Math.random() * 0.4);
       }
 
-      // Update falling items & check collisions
-      for (let i = fallingItems.length - 1; i >= 0; i--) {
-        const item = fallingItems[i];
-        item.y += item.vy * dt;
-        item.x += Math.sin(elapsedTime * 2.2 + item.swayOffset) * item.swayAmp * dt;
-        item.rotation += dt * 1.2;
+      const magnetTarget = state.players[0];
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const it = state.items[i];
+        it.sway += dt * it.swaySpeed;
+        it.y += it.vy;
+        it.x += Math.sin(it.sway) * 0.65;
 
-        // Star Magnet gently pulls rewards toward nearest active hero
-        if (magnetTimer > 0 && item.type !== 'cloud') {
-          let anchorX = player.x;
-          let anchorY = player.y;
-          if (gameMode === '2p') {
-            const d1 = Math.hypot(item.x - player.x, item.y - player.y);
-            const d2 = Math.hypot(item.x - player2.x, item.y - player2.y);
-            if (d2 < d1) {
-              anchorX = player2.x;
-              anchorY = player2.y;
-            }
-          }
-          const dx = anchorX - item.x;
-          const dy = anchorY - item.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 280 && dist > 1) {
-            item.x += (dx / dist) * 340 * dt;
-            item.y += (dy / dist) * 260 * dt;
+        if (state.magnetTimer > 0 && it.kind !== 'cloud' && magnetTarget) {
+          const dx = magnetTarget.x - it.x;
+          const dy = magnetTarget.y - it.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          if (dist < 260) {
+            it.x += (dx / dist) * 4.2;
+            it.y += (dy / dist) * 4.2;
           }
         }
 
-        // Check collision with Player 1 or Player 2
-        const distToHero1 = Math.hypot(item.x - player.x, item.y - player.y);
-        const distToHero2 = gameMode === '2p' ? Math.hypot(item.x - player2.x, item.y - player2.y) : Infinity;
-        const hitHero1 = distToHero1 < player.radius + item.radius;
-        const hitHero2 = gameMode === '2p' && distToHero2 < player2.radius + item.radius;
+        let caughtBy = null;
+        for (const p of state.players) {
+          if (Math.hypot(it.x - p.x, it.y - p.y) < it.r + 30) {
+            caughtBy = p;
+            break;
+          }
+        }
 
-        if (hitHero1 || hitHero2) {
-          const hitX = hitHero2 && !hitHero1 ? player2.x : player.x;
-          const hitY = hitHero2 && !hitHero1 ? player2.y : player.y;
-
-          if (item.type === 'cloud') {
-            if (invulnTimer <= 0) {
-              hearts -= 1;
-              combo = 0;
-              invulnTimer = 1.4;
-              sound.playCloudBoing();
-              burstParticles(item.x, item.y, '#8fa8ff', 14);
-              addFloatingText(hitX, hitY - 34, 'Sleepy Cloud! 💤', '#a8c0ff');
-              updateHUD();
-              if (hearts <= 0) {
-                fallingItems.splice(i, 1);
-                triggerGameOver();
-                return;
-              }
+        if (caughtBy) {
+          state.items.splice(i, 1);
+          if (it.kind === 'cloud') {
+            state.lives -= 1;
+            playBumpSound();
+            burstParticles(it.x, it.y, '#a9b8d9', 12);
+            updateHUD();
+            if (state.lives <= 0) {
+              finishGame(false);
+              return;
             }
           } else {
-            // Reward collected!
-            combo += 1;
-            const bonusMult = combo >= 5 ? 1.5 : 1;
-            let pts = 10;
-
-            if (item.type === 'lantern') {
-              pts = Math.round(10 * bonusMult);
-              sound.playCatch(combo, false);
-              burstParticles(item.x, item.y, '#ffbe55', 14);
-              addFloatingText(item.x, item.y - 16, `+${pts}`, '#ffd56b');
-            } else if (item.type === 'moon') {
-              pts = Math.round(25 * bonusMult);
-              sound.playCatch(combo, true);
-              burstParticles(item.x, item.y, '#fff3b0', 20);
-              addFloatingText(item.x, item.y - 16, `+${pts} 🌙`, '#fff3b0');
-            } else if (item.type === 'star') {
-              pts = 50;
-              magnetTimer = 5.5;
-              sound.playStarPower();
-              burstParticles(item.x, item.y, '#7afcff', 26);
-              addFloatingText(item.x, item.y - 20, '+50 MAGNET! 🌟', '#7afcff');
-            } else if (item.type === 'heart') {
-              pts = 15;
-              hearts = Math.min(3, hearts + 1);
-              sound.playHeart();
-              burstParticles(item.x, item.y, '#ff7aa2', 20);
-              addFloatingText(item.x, item.y - 18, '+1 Heart! 💖', '#ff9ebb');
+            state.score += it.pts;
+            if (state.score > saveData.best) {
+              saveData.best = state.score;
+              persistSave();
             }
-
-            score += pts;
-            levelScore += pts;
+            if (it.kind === 'star') {
+              state.magnetTimer = 5.5;
+            }
+            if (it.kind === 'heart') {
+              state.lives = Math.min(5, state.lives + 1);
+            }
+            playCatchSound(it.kind);
+            burstParticles(it.x, it.y, it.kind === 'moon' ? '#ffe9a8' : '#ffd464', 14);
             updateHUD();
 
-            if (levelScore >= cfg.goal) {
-              fallingItems.splice(i, 1);
-              triggerVictory();
+            if (state.score >= lvl.goal) {
+              finishGame(true);
               return;
             }
           }
-
-          fallingItems.splice(i, 1);
           continue;
         }
 
-        // Remove offscreen items
-        if (item.y > height + 50) {
-          if (item.type === 'moon') {
-            combo = 0; // Reset streak if a moon slips past
-            updateHUD();
-          }
-          fallingItems.splice(i, 1);
+        if (it.y > h + 45) {
+          state.items.splice(i, 1);
         }
       }
+
+      state.particles.forEach((pt) => {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= dt * 1.8;
+      });
+      state.particles = state.particles.filter((pt) => pt.life > 0);
+    }
+
+    function finishGame(won) {
+      state.running = false;
+      stopLullaby();
+
+      const lvl = LEVELS[state.levelIndex];
+      const badgeMap = ['garden', 'desert', 'cloud'];
+      if (won) {
+        unlockBadge(badgeMap[state.levelIndex]);
+        playWinFanfare();
+        for (let i = 0; i < 4; i++) spawnFirework();
+      }
+
+      const endTitle = document.getElementById('endTitle');
+      const endSubtitle = document.getElementById('endSubtitle');
+      const certBox = document.getElementById('certBox');
+      const nextBtn = document.getElementById('nextOrRetryBtn');
+
+      const heroTitle = HEROES[state.hero]?.name || 'Explorer';
+      const certSummary = `Lantern & Moon Quest Certificate — Hero: ${heroTitle} | Mode: ${state.mode.toUpperCase()} | Kingdom: ${lvl.name} | Score: ${state.score} | Best: ${saveData.best} | Badges: ${saveData.badges.length}/3`;
+
+      certBox.dataset.summary = certSummary;
+      certBox.innerHTML = `
+        <strong>🏆 Quest Score Certificate</strong><br/>
+        Hero: <b>${heroTitle}</b> (${state.mode === '2p' ? '2-Player Co-op' : '1 Player'})<br/>
+        Kingdom: <b>${lvl.name}</b> • Score: <b>${state.score}</b> • Best: <b>${saveData.best}</b><br/>
+        Badges Unlocked: <b>${saveData.badges.length} / 3</b>
+      `;
+
+      if (won) {
+        const isFinal = state.levelIndex >= LEVELS.length - 1;
+        endTitle.textContent = isFinal ? 'Sky Champion!' : `${lvl.name} Complete!`;
+        endSubtitle.textContent = isFinal
+          ? 'You lit up all three kingdoms!'
+          : 'Ready for the next adventure?';
+        nextBtn.textContent = isFinal ? 'Play From Level 1' : 'Next Kingdom';
+        nextBtn.onclick = () => {
+          if (isFinal) startLevel(0, true);
+          else startLevel(state.levelIndex + 1, false);
+        };
+      } else {
+        endTitle.textContent = 'Sleepy Clouds!';
+        endSubtitle.textContent = 'Don’t worry—every star catcher rests and tries again!';
+        nextBtn.textContent = 'Try Kingdom Again';
+        nextBtn.onclick = () => startLevel(state.levelIndex, false);
+      }
+
+      document.getElementById('endOverlay').classList.remove('hidden');
     }
 
     function drawBackground() {
-      const cfg = LEVELS[currentLevel];
-      const grad = ctx.createLinearGradient(0, 0, 0, height);
-      grad.addColorStop(0, cfg.skyTop);
-      grad.addColorStop(0.55, cfg.skyMid);
-      grad.addColorStop(1, cfg.skyBot);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const lvl = LEVELS[state.levelIndex];
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, lvl.top);
+      grad.addColorStop(0.55, lvl.mid);
+      grad.addColorStop(1, lvl.bot);
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
+      ctx.fillRect(0, 0, w, h);
+
+      // Crescent Moon in sky
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 238, 178, 0.85)';
+      ctx.beginPath();
+      ctx.arc(w - 90, 105, 32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = lvl.top;
+      ctx.beginPath();
+      ctx.arc(w - 78, 98, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
       // Twinkling stars
-      bgStars.forEach((s) => {
-        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(elapsedTime * s.speed + s.phase));
-        ctx.fillStyle = `rgba(255, 248, 220, ${alpha.toFixed(2)})`;
+      state.stars.forEach((s) => {
+        const alpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.twinkle));
+        ctx.fillStyle = `rgba(255, 250, 220, ${alpha.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Giant glowing crescent backdrop moon in top-left sky
-      ctx.save();
-      const moonX = width * 0.16;
-      const moonY = height * 0.2;
-      const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 85);
-      moonGlow.addColorStop(0, 'rgba(255, 240, 175, 0.35)');
-      moonGlow.addColorStop(1, 'rgba(255, 240, 175, 0)');
-      ctx.fillStyle = moonGlow;
+      // Soft hill silhouette
+      ctx.fillStyle = 'rgba(14, 11, 34, 0.55)';
       ctx.beginPath();
-      ctx.arc(moonX, moonY, 85, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = 'rgba(255, 244, 194, 0.22)';
-      ctx.beginPath();
-      ctx.arc(moonX, moonY, 34, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Distant floating lanterns
-      bgLanterns.forEach((bl) => {
-        ctx.save();
-        ctx.fillStyle = 'rgba(255, 185, 90, 0.18)';
-        ctx.beginPath();
-        ctx.roundRect(bl.x - bl.size * 0.4, bl.y - bl.size * 0.5, bl.size * 0.8, bl.size, 4);
-        ctx.fill();
-        ctx.restore();
-      });
-
-      // Soft rolling twilight hills along bottom
-      ctx.fillStyle = cfg.hillColor;
-      ctx.beginPath();
-      ctx.moveTo(0, height);
-      ctx.lineTo(0, height - 48);
-      ctx.quadraticCurveTo(width * 0.28, height - 86, width * 0.55, height - 50);
-      ctx.quadraticCurveTo(width * 0.82, height - 22, width, height - 58);
-      ctx.lineTo(width, height);
+      ctx.moveTo(0, h);
+      ctx.quadraticCurveTo(w * 0.28, h - 75, w * 0.55, h - 38);
+      ctx.quadraticCurveTo(w * 0.82, h - 10, w, h - 55);
+      ctx.lineTo(w, h);
       ctx.closePath();
       ctx.fill();
     }
 
-    function drawFallingItem(item) {
+    function drawItem(it) {
       ctx.save();
-      ctx.translate(item.x, item.y);
+      ctx.translate(it.x, it.y);
 
-      if (item.type === 'lantern') {
-        // Warm glow halo
-        const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
-        glow.addColorStop(0, 'rgba(255, 195, 85, 0.65)');
-        glow.addColorStop(1, 'rgba(255, 140, 40, 0)');
-        ctx.fillStyle = glow;
+      if (it.kind === 'lantern') {
+        ctx.fillStyle = '#ff964f';
         ctx.beginPath();
-        ctx.arc(0, 0, 34, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 18, 22, 0, 0, Math.PI * 2);
         ctx.fill();
-
-        // Paper lantern body
-        const lGrad = ctx.createLinearGradient(0, -18, 0, 18);
-        lGrad.addColorStop(0, '#ff7b47');
-        lGrad.addColorStop(0.5, '#ffbe44');
-        lGrad.addColorStop(1, '#ff7b47');
-        ctx.fillStyle = lGrad;
+        ctx.fillStyle = '#ffd464';
         ctx.beginPath();
-        ctx.roundRect(-13, -16, 26, 32, 9);
+        ctx.ellipse(0, 0, 9, 13, 0, 0, Math.PI * 2);
         ctx.fill();
-
-        // Top & bottom gold caps
-        ctx.fillStyle = '#5c2c16';
-        ctx.fillRect(-9, -19, 18, 4);
-        ctx.fillRect(-8, 16, 16, 3);
-
-        // Tassel
-        ctx.strokeStyle = '#ffd56b';
-        ctx.lineWidth = 2;
+        ctx.fillStyle = '#4a2c18';
+        ctx.fillRect(-10, -23, 20, 4);
+        ctx.fillRect(-8, 20, 16, 4);
+      } else if (it.kind === 'moon') {
+        ctx.fillStyle = '#ffe37d';
         ctx.beginPath();
-        ctx.moveTo(0, 19);
-        ctx.lineTo(0, 26);
+        ctx.arc(0, 0, 19, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#26245e';
+        ctx.beginPath();
+        ctx.arc(7, -4, 15, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (it.kind === 'star') {
+        ctx.fillStyle = '#7cf2c8';
+        drawStarShape(0, 0, 5, 22, 10);
+      } else if (it.kind === 'heart') {
+        ctx.fillStyle = '#ff7ab8';
+        ctx.beginPath();
+        ctx.moveTo(0, 12);
+        ctx.bezierCurveTo(-20, -4, -14, -20, 0, -9);
+        ctx.bezierCurveTo(14, -20, 20, -4, 0, 12);
+        ctx.fill();
+      } else if (it.kind === 'cloud') {
+        ctx.fillStyle = '#94a7cf';
+        ctx.beginPath();
+        ctx.arc(-10, 4, 14, 0, Math.PI * 2);
+        ctx.arc(10, 4, 14, 0, Math.PI * 2);
+        ctx.arc(0, -4, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1e2442';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('zZ', 3, 7);
+      }
+
+      ctx.restore();
+    }
+
+    function drawStarShape(cx, cy, spikes, outerR, innerR) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawPlayer(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      if (state.magnetTimer > 0) {
+        ctx.strokeStyle = 'rgba(124, 242, 200, 0.75)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 42, 0, Math.PI * 2);
         ctx.stroke();
+      }
 
-      } else if (item.type === 'moon') {
-        // Shimmering silver-gold crescent moon
-        const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 36);
-        glow.addColorStop(0, 'rgba(255, 245, 175, 0.7)');
-        glow.addColorStop(1, 'rgba(255, 245, 175, 0)');
-        ctx.fillStyle = glow;
+      // Ears for fox/bunny, tufts for owl
+      ctx.fillStyle = p.color;
+      if (p.heroKey === 'bunny') {
         ctx.beginPath();
-        ctx.arc(0, 0, 36, 0, Math.PI * 2);
+        ctx.ellipse(-11, -28, 6, 16, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(11, -28, 6, 16, 0.15, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.rotate(Math.sin(elapsedTime * 3 + item.swayOffset) * 0.25);
-        ctx.fillStyle = '#fff2a6';
+      } else {
         ctx.beginPath();
-        ctx.arc(0, 0, 18, 0.35 * Math.PI, 1.65 * Math.PI);
-        ctx.quadraticCurveTo(-4, 0, 0, 18 * Math.sin(0.35 * Math.PI));
-        ctx.fill();
-
-      } else if (item.type === 'star') {
-        // Shooting Star
-        const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 38);
-        glow.addColorStop(0, 'rgba(122, 252, 255, 0.8)');
-        glow.addColorStop(1, 'rgba(122, 252, 255, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(0, 0, 38, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.rotate(item.rotation * 2);
-        ctx.fillStyle = '#9bf6ff';
-        ctx.beginPath();
-        for (let s = 0; s < 5; s++) {
-          const outerAngle = (s * 4 * Math.PI) / 5 - Math.PI / 2;
-          const innerAngle = outerAngle + (2 * Math.PI) / 10;
-          const ox = Math.cos(outerAngle) * 19;
-          const oy = Math.sin(outerAngle) * 19;
-          const ix = Math.cos(innerAngle) * 8;
-          const iy = Math.sin(innerAngle) * 8;
-          if (s === 0) ctx.moveTo(ox, oy);
-          else ctx.lineTo(ox, oy);
-          ctx.lineTo(ix, iy);
-        }
+        ctx.moveTo(-18, -8);
+        ctx.lineTo(-12, -26);
+        ctx.lineTo(-3, -12);
+        ctx.closePath();
+        ctx.moveTo(18, -8);
+        ctx.lineTo(12, -26);
+        ctx.lineTo(3, -12);
         ctx.closePath();
         ctx.fill();
+      }
 
-      } else if (item.type === 'heart') {
-        // Heart Gem
-        ctx.fillStyle = '#ff6b9d';
-        ctx.beginPath();
-        ctx.moveTo(0, 14);
-        ctx.bezierCurveTo(-20, 0, -18, -18, 0, -8);
-        ctx.bezierCurveTo(18, -18, 20, 0, 0, 14);
-        ctx.fill();
+      // Head / Body
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.fill();
 
-      } else if (item.type === 'cloud') {
-        // Cute Sleepy Rain Cloud
-        ctx.fillStyle = '#3b4a87';
-        ctx.beginPath();
-        ctx.arc(-14, 4, 14, 0, Math.PI * 2);
-        ctx.arc(0, -4, 17, 0, Math.PI * 2);
-        ctx.arc(15, 4, 13, 0, Math.PI * 2);
-        ctx.fill();
+      // Face patch
+      ctx.fillStyle = p.accent;
+      ctx.beginPath();
+      ctx.ellipse(0, 5, 14, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-        // Closed sleepy eyes
-        ctx.strokeStyle = '#cbd6ff';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(-7, 3, 4, 0.1 * Math.PI, 0.9 * Math.PI);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(7, 3, 4, 0.1 * Math.PI, 0.9 * Math.PI);
-        ctx.stroke();
+      // Eyes
+      ctx.fillStyle = '#191436';
+      ctx.beginPath();
+      ctx.arc(-8, -3, 3.2, 0, Math.PI * 2);
+      ctx.arc(8, -3, 3.2, 0, Math.PI * 2);
+      ctx.fill();
 
-        // Tiny floating Zzz
-        ctx.fillStyle = '#cbd6ff';
-        ctx.font = 'bold 11px Fredoka, sans-serif';
-        ctx.fillText('zZ', 16, -10);
+      // Nose / Beak
+      ctx.fillStyle = '#ff6b8b';
+      ctx.beginPath();
+      ctx.arc(0, 3, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (state.mode === '2p') {
+        ctx.fillStyle = '#ffe9a8';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`P${p.id}`, 0, 36);
       }
 
       ctx.restore();
@@ -1824,269 +1035,172 @@
 
     function render() {
       drawBackground();
+      state.items.forEach(drawItem);
+      state.players.forEach(drawPlayer);
 
-      // Draw falling items
-      fallingItems.forEach((item) => drawFallingItem(item));
-
-      // Draw Player 1 Hero
-      drawHeroCharacter(
-        ctx,
-        selectedChar,
-        player.x,
-        player.y,
-        1.05,
-        elapsedTime,
-        invulnTimer > 0
-      );
-
-      // Draw Player 2 Hero in 2-Player Co-op mode
-      if (gameMode === '2p') {
-        drawHeroCharacter(
-          ctx,
-          partnerChar,
-          player2.x,
-          player2.y,
-          1.05,
-          elapsedTime + 0.8,
-          invulnTimer > 0
-        );
-      }
-
-      // Magnet ring visual around hero(es)
-      if (magnetTimer > 0 && gameState === 'playing') {
+      state.particles.forEach((pt) => {
         ctx.save();
-        ctx.strokeStyle = `rgba(122, 252, 255, ${0.35 + 0.25 * Math.sin(elapsedTime * 10)})`;
-        ctx.lineWidth = 3;
-        ctx.setLineDash([8, 8]);
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.fillStyle = pt.color;
         ctx.beginPath();
-        ctx.arc(player.x, player.y, 52 + Math.sin(elapsedTime * 8) * 5, 0, Math.PI * 2);
-        ctx.stroke();
-        if (gameMode === '2p') {
-          ctx.beginPath();
-          ctx.arc(player2.x, player2.y, 52 + Math.sin(elapsedTime * 8) * 5, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Draw particles
-      particles.forEach((p) => {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });
 
-      // Draw floating popups
-      floatingTexts.forEach((ft) => {
+      state.fireworks.forEach((f) => {
         ctx.save();
-        ctx.globalAlpha = Math.min(1, ft.life * 1.4);
-        ctx.font = 'bold 18px Fredoka, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#141738';
-        ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
-        ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.globalAlpha = Math.max(0, f.life);
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       });
     }
 
-    let lastTimestamp = 0;
-    function gameLoop(timestamp) {
-      if (!lastTimestamp) lastTimestamp = timestamp;
-      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
-      lastTimestamp = timestamp;
-
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
       update(dt);
       render();
-      requestAnimationFrame(gameLoop);
+      requestAnimationFrame(loop);
     }
 
-    /* ==========================================================================
-       11. CERTIFICATE EXPORT & UI EVENT LISTENERS
-       ========================================================================== */
-    function buildScoreCardText() {
-      const cfg = LEVELS[currentLevel];
-      const heroText = gameMode === '2p'
-        ? `${HERO_NAMES[selectedChar]} & ${HERO_NAMES[partnerChar]} (2P Co-op)`
-        : `${HERO_NAMES[selectedChar]} (1P Quest)`;
-      return [
-        '🏮🌙 Lantern & Moon Quest Certificate ✨',
-        `Kingdom: ${cfg.name} (Level ${currentLevel})`,
-        `Hero(es): ${heroText}`,
-        `Score: ${score} pts (Best: ${saveData.bestScore} pts)`,
-        `Badge Earned: ${cfg.badgeTitle}`
-      ].join('\n');
+    // Input Listeners
+    window.addEventListener('resize', resize);
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      keys[e.key] = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      keys[e.key] = false;
+    });
+
+    function steerFromPointer(clientX) {
+      if (!state.running || !state.players[0]) return;
+      state.players[0].x = Math.max(36, Math.min(window.innerWidth - 36, clientX));
     }
 
-    function copyScoreCardToClipboard() {
-      const text = buildScoreCardText();
-      const statusEl = document.getElementById('certStatusMsg');
-      try {
-        const tempArea = document.createElement('textarea');
-        tempArea.value = text;
-        tempArea.setAttribute('readonly', '');
-        tempArea.style.position = 'absolute';
-        tempArea.style.left = '-9999px';
-        document.body.appendChild(tempArea);
-        tempArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempArea);
-        statusEl.textContent = '✅ Score card copied! Ready to paste & share.';
-      } catch (err) {
-        statusEl.textContent = '✨ Ready to share: ' + score + ' pts in ' + LEVELS[currentLevel].name + '!';
-      }
-    }
+    canvas.addEventListener('pointerdown', (e) => {
+      pointerActive = true;
+      steerFromPointer(e.clientX);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (pointerActive) steerFromPointer(e.clientX);
+    });
+    window.addEventListener('pointerup', () => {
+      pointerActive = false;
+    });
 
-    function downloadScoreCertificatePng() {
-      const statusEl = document.getElementById('certStatusMsg');
-      try {
-        const certCanvas = document.createElement('canvas');
-        certCanvas.width = 680;
-        certCanvas.height = 420;
-        const cCtx = certCanvas.getContext('2d');
-
-        // Storybook parchment & twilight border
-        const bgGrad = cCtx.createLinearGradient(0, 0, 680, 420);
-        bgGrad.addColorStop(0, '#fffdf5');
-        bgGrad.addColorStop(1, '#ffe9ad');
-        cCtx.fillStyle = bgGrad;
-        cCtx.fillRect(0, 0, 680, 420);
-
-        cCtx.strokeStyle = '#3d47a8';
-        cCtx.lineWidth = 10;
-        cCtx.strokeRect(18, 18, 644, 384);
-
-        cCtx.strokeStyle = '#f4a226';
-        cCtx.lineWidth = 3;
-        cCtx.strokeRect(30, 30, 620, 360);
-
-        cCtx.fillStyle = '#3d47a8';
-        cCtx.font = 'bold 16px Fredoka, sans-serif';
-        cCtx.textAlign = 'center';
-        cCtx.fillText('OFFICIAL SKY QUEST CERTIFICATE', 340, 76);
-
-        cCtx.fillStyle = '#241942';
-        cCtx.font = 'bold 34px Fredoka, sans-serif';
-        cCtx.fillText('Lantern & Moon Quest', 340, 122);
-
-        const cfg = LEVELS[currentLevel];
-        const heroLabel = gameMode === '2p'
-          ? `${HERO_NAMES[selectedChar]} & ${HERO_NAMES[partnerChar]}`
-          : HERO_NAMES[selectedChar];
-
-        cCtx.fillStyle = '#4b3d70';
-        cCtx.font = '600 20px Fredoka, sans-serif';
-        cCtx.fillText(`${heroLabel}  •  ${cfg.name}`, 340, 172);
-
-        cCtx.fillStyle = '#d95b16';
-        cCtx.font = 'bold 58px Fredoka, sans-serif';
-        cCtx.fillText(`${score} Points`, 340, 250);
-
-        cCtx.fillStyle = '#261233';
-        cCtx.font = 'bold 20px Fredoka, sans-serif';
-        cCtx.fillText(`🏅 ${cfg.badgeTitle}`, 340, 305);
-
-        cCtx.fillStyle = '#6c5994';
-        cCtx.font = '600 15px Fredoka, sans-serif';
-        cCtx.fillText(`Best Score: ${saveData.bestScore} pts  •  ${gameMode === '2p' ? '2-Player Co-op' : '1-Player Quest'}`, 340, 345);
-
-        const dataUrl = certCanvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.download = `Lantern-Moon-Quest-Level-${currentLevel}-Certificate.png`;
-        link.href = dataUrl;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        statusEl.textContent = '🎉 Certificate downloaded as a PNG image!';
-      } catch (err) {
-        statusEl.textContent = '💡 Tip: Use "Copy Score Card" to share your achievement anywhere!';
-      }
-    }
-
-    // Player mode selector cards
-    document.querySelectorAll('#modeGrid .select-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        sound.playTone(587.33, 'sine', 0.14, 0.12);
-        document.querySelectorAll('#modeGrid .select-card').forEach((c) => c.classList.remove('active'));
-        card.classList.add('active');
-        gameMode = card.getAttribute('data-mode');
-        const hintEl = document.getElementById('controlsHintText');
-        if (gameMode === '2p') {
-          hintEl.textContent = 'Player 1: ◀ ▶ Arrows (or Touch/Mouse)  |  Player 2: A & D Keys';
-        } else {
-          hintEl.textContent = 'Move with Finger / Mouse Drag or ◀ ▶ Arrow Keys';
-        }
+    // Selection Buttons
+    document.querySelectorAll('#modeChoices .choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeChoices .choice-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.mode = btn.dataset.mode;
       });
     });
 
-    // Character cards
-    document.querySelectorAll('#charGrid .select-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        sound.playTone(659.25, 'sine', 0.14, 0.12);
-        document.querySelectorAll('#charGrid .select-card').forEach((c) => c.classList.remove('active'));
-        card.classList.add('active');
-        selectedChar = card.getAttribute('data-char');
-        // Pick a distinct partner hero for 2-Player mode
-        const order = ['fox', 'owl', 'bunny'];
-        partnerChar = order.find((c) => c !== selectedChar) || 'owl';
+    document.querySelectorAll('#heroChoices .choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#heroChoices .choice-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.hero = btn.dataset.hero;
       });
     });
 
-    // Level cards
-    document.querySelectorAll('#levelGrid .select-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        sound.playTone(783.99, 'sine', 0.14, 0.12);
-        document.querySelectorAll('#levelGrid .select-card').forEach((c) => c.classList.remove('active'));
-        card.classList.add('active');
-        currentLevel = parseInt(card.getAttribute('data-level'), 10);
+    document.querySelectorAll('#levelChoices .choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#levelChoices .choice-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.levelIndex = Number(btn.dataset.level);
       });
     });
 
-    // Action buttons
-    document.getElementById('startBtn').addEventListener('click', () => startLevel(currentLevel, true));
-    document.getElementById('pauseBtn').addEventListener('click', pauseGame);
-    document.getElementById('resumeBtn').addEventListener('click', resumeGame);
-    document.getElementById('homeFromPauseBtn').addEventListener('click', returnToMenu);
-    document.getElementById('homeFromVictoryBtn').addEventListener('click', returnToMenu);
-    document.getElementById('homeFromOverBtn').addEventListener('click', returnToMenu);
-    document.getElementById('copyScoreCardBtn').addEventListener('click', copyScoreCardToClipboard);
-    document.getElementById('downloadCertBtn').addEventListener('click', downloadScoreCertificatePng);
-
-    document.getElementById('nextLevelBtn').addEventListener('click', () => {
-      if (currentLevel < 3) {
-        startLevel(currentLevel + 1, false);
-      } else {
-        startLevel(1, true);
-      }
+    document.getElementById('playBtn').addEventListener('click', () => startLevel(state.levelIndex, true));
+    document.getElementById('replayBtn').addEventListener('click', () => startLevel(state.levelIndex, true));
+    document.getElementById('homeBtn').addEventListener('click', () => {
+      state.running = false;
+      stopLullaby();
+      document.getElementById('endOverlay').classList.add('hidden');
+      document.getElementById('startOverlay').classList.remove('hidden');
+    });
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      state.running = false;
+      stopLullaby();
+      document.getElementById('startOverlay').classList.remove('hidden');
     });
 
-    document.getElementById('retryBtn').addEventListener('click', () => {
-      startLevel(currentLevel, false);
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      sfxEnabled = !sfxEnabled;
+      e.currentTarget.textContent = sfxEnabled ? '🔊 SFX' : '🔇 SFX';
     });
 
     document.getElementById('musicBtn').addEventListener('click', (e) => {
-      const isMusicOn = sound.toggleMusic();
-      e.currentTarget.textContent = isMusicOn ? '🎵' : '🎶';
-      e.currentTarget.style.opacity = isMusicOn ? '1' : '0.55';
+      musicEnabled = !musicEnabled;
+      e.currentTarget.classList.toggle('active-toggle', musicEnabled);
+      e.currentTarget.textContent = musicEnabled ? '🎵 Music' : '🎵 Off';
+      if (musicEnabled && state.running) {
+        ensureAudio();
+        startLullaby();
+      } else {
+        stopLullaby();
+      }
     });
 
-    document.getElementById('muteBtn').addEventListener('click', (e) => {
-      const isMuted = sound.toggleMute();
-      e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+    document.getElementById('copyCertBtn').addEventListener('click', (e) => {
+      const text = document.getElementById('certBox').dataset.summary || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          e.currentTarget.textContent = '✅ Copied!';
+          setTimeout(() => (e.currentTarget.textContent = '📋 Copy Score Card'), 1600);
+        });
+      }
     });
 
-    // Boot up on window load
-    window.onload = function () {
-      resizeCanvas();
-      initBackground();
-      renderCharacterPreviews();
-      refreshMenuStats();
-      requestAnimationFrame(gameLoop);
-    };
+    document.getElementById('downloadCertBtn').addEventListener('click', () => {
+      const certCanvas = document.createElement('canvas');
+      certCanvas.width = 720;
+      certCanvas.height = 420;
+      const cctx = certCanvas.getContext('2d');
+      const g = cctx.createLinearGradient(0, 0, 720, 420);
+      g.addColorStop(0, '#18153d');
+      g.addColorStop(1, '#4b2b6e');
+      cctx.fillStyle = g;
+      cctx.fillRect(0, 0, 720, 420);
+
+      cctx.strokeStyle = '#ffd464';
+      cctx.lineWidth = 6;
+      cctx.strokeRect(20, 20, 680, 380);
+
+      cctx.fillStyle = '#ffd464';
+      cctx.font = 'bold 34px sans-serif';
+      cctx.textAlign = 'center';
+      cctx.fillText('Lantern & Moon Quest', 360, 95);
+
+      cctx.fillStyle = '#fff9ec';
+      cctx.font = 'bold 22px sans-serif';
+      cctx.fillText(document.getElementById('endTitle').textContent, 360, 148);
+
+      const lvl = LEVELS[state.levelIndex];
+      const heroTitle = HEROES[state.hero]?.name || 'Explorer';
+      cctx.font = '20px sans-serif';
+      cctx.fillText(`Hero: ${heroTitle}  •  Mode: ${state.mode.toUpperCase()}`, 360, 210);
+      cctx.fillText(`Kingdom: ${lvl.name}  •  Score: ${state.score}`, 360, 250);
+      cctx.fillText(`Best Score: ${saveData.best}  •  Badges: ${saveData.badges.length} / 3`, 360, 290);
+
+      const link = document.createElement('a');
+      link.download = 'lantern-moon-quest-score-card.png';
+      link.href = certCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    refreshBadgesUI();
+    resize();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
