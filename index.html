@@ -99,7 +99,7 @@
       cursor: pointer;
     }
 
-    /* Active Game Modal/Area */
+    /* Active Game Area */
     #gameArea {
       display: none;
       max-width: 600px;
@@ -206,12 +206,12 @@
 
   <!-- Hub Controls -->
   <div id="hubControls" class="controls">
-    <input type="text" id="searchInput" placeholder="Search math, tables, spelling, ABC, facts..." onkeyup="filterGames()">
+    <input type="text" id="searchInput" placeholder="Search math, tables, spelling, ABC, colors, animals..." onkeyup="filterGames()">
     <div class="filter-row">
       <button class="filter-btn active" onclick="setCategory('all', this)">All Games</button>
       <button class="filter-btn" onclick="setCategory('math', this)">Math & Tables</button>
       <button class="filter-btn" onclick="setCategory('words', this)">Words & ABC</button>
-      <button class="filter-btn" onclick="setCategory('facts', this)">Fun Facts</button>
+      <button class="filter-btn" onclick="setCategory('facts', this)">Fun Facts & Colors</button>
     </div>
   </div>
 
@@ -255,6 +255,26 @@
         <p>Tap any letter from A to Z to hear it spoken aloud!</p>
       </div>
       <button class="play-btn" onclick="openGame('abc')">Open Board</button>
+    </div>
+
+    <div class="card" data-cat="facts" data-tags="colors shapes toddler young kids red blue star circle">
+      <div>
+        <span class="badge">Colors & Shapes</span>
+        <div class="card-icon">🎨</div>
+        <h3>Color & Shape Match</h3>
+        <p>Great for young learners! Spot colors and shapes with voice hints.</p>
+      </div>
+      <button class="play-btn" onclick="openGame('color')">Play Now</button>
+    </div>
+
+    <div class="card" data-cat="facts" data-tags="animals clues zoo wild pets sounds nature">
+      <div>
+        <span class="badge">Animal Clues</span>
+        <div class="card-icon">🦁</div>
+        <h3>Animal Clue Game</h3>
+        <p>Read fun clues and pick the right animal friend!</p>
+      </div>
+      <button class="play-btn" onclick="openGame('animal')">Play Now</button>
     </div>
   </div>
 
@@ -307,6 +327,18 @@
       { q:"How many legs does a spider have?", a:"8", o:["6","8","10","4"], e:"🕷️" },
       { q:"How many days in one week?", a:"7", o:["5","6","7","8"], e:"📅" },
       { q:"Which animal has a long trunk?", a:"Elephant", o:["Elephant","Zebra","Dog","Fox"], e:"🐘" }
+    ];
+    const colors = [
+      { q:"Which emoji is a bright Star?", a:"⭐", o:["⭐","🔴","🟢","🟦"], e:"✨", say:"Find the star!" },
+      { q:"Which emoji is a Red Heart?", a:"❤️", o:["❤️","💛","💙","💚"], e:"🎨", say:"Find the red heart!" },
+      { q:"Which emoji is a Yellow Sun?", a:"☀️", o:["☀️","🌊","🌲","🍇"], e:"🌈", say:"Find the yellow sun!" },
+      { q:"Which emoji is a Green Frog?", a:"🐸", o:["🐸","🍓","🍋","🫐"], e:"🎨", say:"Find the green frog!" }
+    ];
+    const animals = [
+      { q:"I say 'Meow' and like milk. Who am I?", a:"Cat", o:["Cat","Dog","Cow","Duck"], e:"🐾" },
+      { q:"I have black and white stripes. Who am I?", a:"Zebra", o:["Zebra","Bear","Frog","Owl"], e:"🌿" },
+      { q:"I hop in ponds and say 'Ribbit'. Who am I?", a:"Frog", o:["Frog","Horse","Lion","Fish"], e:"💧" },
+      { q:"I am the king of the jungle with a big mane. Who am I?", a:"Lion", o:["Lion","Sheep","Goat","Bird"], e:"👑" }
     ];
 
     function setCategory(cat, btn) {
@@ -413,6 +445,19 @@
         document.getElementById('qEmoji').textContent = w.e;
         document.getElementById('qText').textContent = w.h;
         opts = [...w.o];
+      } else if (currentMode === 'color') {
+        const c = colors[Math.floor(Math.random() * colors.length)];
+        currentAnswer = c.a;
+        document.getElementById('qEmoji').textContent = c.e;
+        document.getElementById('qText').textContent = c.q;
+        opts = [...c.o];
+        speak(c.say);
+      } else if (currentMode === 'animal') {
+        const an = animals[Math.floor(Math.random() * animals.length)];
+        currentAnswer = an.a;
+        document.getElementById('qEmoji').textContent = an.e;
+        document.getElementById('qText').textContent = an.q;
+        opts = [...an.o];
       } else {
         const f = facts[Math.floor(Math.random() * facts.length)];
         currentAnswer = f.a;
