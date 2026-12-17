@@ -1,174 +1,456 @@
 <!DOCTYPE html>
-<!-- saved from url=(0056)https://akbarksa93-sys.github.io/ramadan-eid-kids-games/ -->
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lantern &amp; Moon Quest (Ages 3–12)</title>
+  <title>Brain Pop Champion! - Fun Learning Game for Kids</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: linear-gradient(180deg, #162447 0%, #1f4068 65%, #2b5876 100%);
-      color: #fff8e7;
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 24px;
+      padding: 0;
+      font-family: 'Comic Sans MS', 'Trebuchet MS', Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #ff9a9e 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+      overflow-x: hidden;
+    }
+
+    .game-container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 25px;
+      padding: 25px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.25);
       text-align: center;
+      border: 5px solid #ffd700;
+      position: relative;
+      z-index: 2;
     }
-    .card {
-      max-width: 680px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.1);
-      border: 2px solid #f6c453;
-      border-radius: 18px;
-      padding: 24px;
-    }
+
     h1 {
-      color: #ffd166;
-      margin-top: 0;
+      color: #800080;
+      font-size: 2rem;
+      margin-bottom: 5px;
+      text-shadow: 1px 1px 0 #ffd700;
     }
-    .controls {
-      margin: 14px 0 20px;
+
+    .subtitle {
+      color: #555;
+      font-size: 1rem;
+      margin-bottom: 18px;
+    }
+
+    .stats-bar {
       display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
+      justify-content: space-around;
+      background: #f3e8ff;
+      border-radius: 15px;
+      padding: 10px;
+      margin-bottom: 20px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #4b0082;
+      border: 2px solid #d8b4fe;
     }
-    button {
-      background: #f4a261;
-      color: #162447;
+
+    .mode-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .btn {
       border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 16px;
+      border-radius: 18px;
+      padding: 16px 20px;
+      font-size: 1.25rem;
       font-weight: bold;
+      color: white;
       cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.2);
     }
-    button:hover {
-      background: #ffd166;
+
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
     }
-    .items {
-      font-size: 42px;
-      min-height: 90px;
-      margin: 18px 0;
-      line-height: 1.4;
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 14px;
-      padding: 16px;
+
+    .btn-math { background: linear-gradient(45deg, #ff6b6b, #ff9900); }
+    .btn-word { background: linear-gradient(45deg, #1dd1a1, #10ac84); }
+    .btn-fact { background: linear-gradient(45deg, #54a0ff, #5f27cd); }
+    .btn-back {
+      background: #888;
+      font-size: 1rem;
+      padding: 10px 18px;
+      margin-top: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 0 #555;
     }
-    .choices {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 14px;
+
+    .question-box {
+      background: #fff9db;
+      border: 3px dashed #ff9900;
+      border-radius: 18px;
+      padding: 20px;
+      margin: 15px 0;
     }
-    .feedback {
-      font-size: 18px;
-      font-weight: bold;
-      min-height: 28px;
-      margin-top: 16px;
-      color: #ffe699;
-    }
-    .stars {
-      font-size: 20px;
+
+    .emoji-clue {
+      font-size: 3.5rem;
       margin-bottom: 10px;
-      color: #ffd166;
+    }
+
+    .question-text {
+      font-size: 1.7rem;
+      font-weight: bold;
+      color: #222;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .opt-btn {
+      background: #800080;
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: bold;
+      padding: 18px 10px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #4b004b;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .opt-btn:active { transform: translateY(3px); }
+    .opt-btn.correct { background: #2ecc71 !important; box-shadow: 0 5px 0 #1e8449; }
+    .opt-btn.wrong { background: #e74c3c !important; box-shadow: 0 5px 0 #922b21; }
+
+    .feedback {
+      font-size: 1.4rem;
+      font-weight: bold;
+      min-height: 36px;
+      margin-top: 12px;
+    }
+
+    .win-banner {
+      display: none;
+      background: linear-gradient(135deg, #ffd700, #ff9900);
+      color: #4b0082;
+      border-radius: 20px;
+      padding: 25px;
+      margin-top: 15px;
+      border: 4px solid #ffffff;
+      animation: bounce 0.6s infinite alternate;
+    }
+
+    .win-banner h2 {
+      font-size: 2.3rem;
+      margin-bottom: 8px;
+    }
+
+    @keyframes bounce {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .hidden { display: none !important; }
+
+    canvas#confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Lantern &amp; Moon Quest</h1>
-    <div class="stars" id="stars">Stars Collected: ⭐ 0</div>
 
-    <div class="controls">
-      <button onclick="setMode('little')">Ages 3–6 (Count Lanterns)</button>
-      <button onclick="setMode('big')">Ages 7–12 (Holiday Riddles)</button>
-      <button onclick="nextRound()">New Round</button>
+  <canvas id="confetti"></canvas>
+
+  <div class="game-container">
+    <h1>🏆 Brain Pop Champion!</h1>
+    <p class="subtitle">Answer 5 right to unlock your Big Win Celebration!</p>
+
+    <div class="stats-bar">
+      <div>⭐ Stars: <span id="score">0</span></div>
+      <div>🔥 Streak: <span id="streak">0</span></div>
+      <div>🎯 Goal: <span id="progress">0</span>/5</div>
     </div>
 
-    <div id="prompt" style="font-size: 20px; font-weight: bold;">How many glowing lanterns do you see?</div>
-    <div class="items" id="board">🏮 🏮 🏮 🏮 🏮 🏮 🏮  🌙 ⭐</div>
-    <div class="choices" id="choices"><button>7</button><button>8</button><button>6</button></div>
-    <div class="feedback" id="feedback"></div>
+    <!-- Home Menu -->
+    <div id="menu-screen" class="mode-buttons">
+      <button class="btn btn-math" onclick="startGame('math')">⚡ Math Race (Tables 2–9 & +)</button>
+      <button class="btn btn-word" onclick="startGame('word')">🔤 Word Builder (Missing Letter)</button>
+      <button class="btn btn-fact" onclick="startGame('fact')">🌍 Cool Fun Facts Quiz</button>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="hidden">
+      <div class="question-box">
+        <div id="emoji-clue" class="emoji-clue"></div>
+        <div id="question-text" class="question-text">Loading...</div>
+      </div>
+
+      <div id="options-grid" class="options-grid"></div>
+      <div id="feedback" class="feedback"></div>
+
+      <button class="btn btn-back" onclick="goHome()">🏠 Back to Menu</button>
+    </div>
+
+    <!-- Big Win Celebration -->
+    <div id="win-screen" class="win-banner">
+      <h2>🎉 I WIN! I WIN! 🎉</h2>
+      <p style="font-size: 1.25rem; font-weight: bold; margin-bottom: 12px;">
+        You are a Super Champion! Amazing brain power!
+      </p>
+      <div style="font-size: 3.5rem; margin-bottom: 12px;">🏆⭐🥳</div>
+      <button class="btn btn-fact" onclick="playAgain()">▶️ Play Again & Win More!</button>
+      <br>
+      <button class="btn btn-back" onclick="goHome()">🏠 Choose Another Game</button>
+    </div>
   </div>
 
   <script>
-    let stars = 0;
-    let mode = "little";
-    let answer = "";
+    let score = 0;
+    let streak = 0;
+    let roundCorrect = 0;
+    let currentMode = '';
+    let currentAnswer = '';
+    let isLocked = false;
 
-    const riddles = [
-      {
-        q: "I shine softly in windows and courtyards during Ramadan and Eid nights. What am I?",
-        options: ["Lantern (Fanoos)", "Umbrella", "Bicycle"],
-        correct: "Lantern (Fanoos)"
-      },
-      {
-        q: "I appear thin and glowing in the evening sky to mark the start of a new month. What am I?",
-        options: ["Crescent Moon", "Snowflake", "Traffic Cone"],
-        correct: "Crescent Moon"
-      },
-      {
-        q: "Families share sweet treats, greetings, and smiles together on this joyful celebration day:",
-        options: ["Eid Mubarak", "Rainy Monday", "Homework Test"],
-        correct: "Eid Mubarak"
-      }
+    const wordList = [
+      { word: "APPLE", missing: 1, clue: "🍎", hint: "A _ P L E", options: ["P", "B", "T", "O"] },
+      { word: "LION", missing: 2, clue: "🦁", hint: "L I _ N", options: ["O", "A", "E", "U"] },
+      { word: "TIGER", missing: 1, clue: "🐯", hint: "T _ G E R", options: ["I", "E", "A", "O"] },
+      { word: "SUN", missing: 1, clue: "☀️", hint: "S _ N", options: ["U", "A", "I", "O"] },
+      { word: "FROG", missing: 2, clue: "🐸", hint: "F R _ G", options: ["O", "E", "I", "U"] },
+      { word: "CAKE", missing: 1, clue: "🎂", hint: "C _ K E", options: ["A", "O", "U", "I"] },
+      { word: "STAR", missing: 2, clue: "⭐", hint: "S T _ R", options: ["A", "E", "O", "U"] },
+      { word: "FISH", missing: 1, clue: "🐟", hint: "F _ S H", options: ["I", "A", "E", "O"] },
+      { word: "BOOK", missing: 1, clue: "📚", hint: "B _ O K", options: ["O", "A", "E", "U"] },
+      { word: "TREE", missing: 2, clue: "🌳", hint: "T R _ E", options: ["E", "A", "I", "O"] }
     ];
 
-    function setMode(newMode) {
-      mode = newMode;
-      nextRound();
+    const factsList = [
+      { q: "Which animal is the tallest in the world?", a: "Giraffe", opts: ["Giraffe", "Elephant", "Lion", "Bear"], emoji: "🦒" },
+      { q: "What planet do we live on?", a: "Earth", opts: ["Mars", "Earth", "Jupiter", "Venus"], emoji: "🌍" },
+      { q: "How many legs does a spider have?", a: "8", opts: ["6", "8", "10", "4"], emoji: "🕷️" },
+      { q: "Which fruit is yellow and monkeys love it?", a: "Banana", opts: ["Apple", "Banana", "Grape", "Orange"], emoji: "🐒" },
+      { q: "What shines brightly in the sky at night?", a: "Moon", opts: ["Sun", "Moon", "Cloud", "Rainbow"], emoji: "🌙" },
+      { q: "Which bird can run super fast but cannot fly?", a: "Ostrich", opts: ["Eagle", "Parrot", "Ostrich", "Sparrow"], emoji: "🐦" },
+      { q: "How many days are in one week?", a: "7", opts: ["5", "6", "7", "8"], emoji: "📅" },
+      { q: "Which animal has a long trunk?", a: "Elephant", opts: ["Elephant", "Zebra", "Dog", "Fox"], emoji: "🐘" }
+    ];
+
+    function playTone(freq, duration, type = 'sine') {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
     }
 
-    function nextRound() {
-      document.getElementById("feedback").textContent = "";
-      const choicesEl = document.getElementById("choices");
-      const boardEl = document.getElementById("board");
-      const promptEl = document.getElementById("prompt");
-      choicesEl.innerHTML = "";
-
-      if (mode === "little") {
-        const count = Math.floor(Math.random() * 6) + 2; // 2 to 7
-        answer = String(count);
-        promptEl.textContent = "How many glowing lanterns do you see?";
-        boardEl.innerHTML = "🏮 ".repeat(count) + " 🌙 ⭐";
-
-        const nums = [count, count + 1, Math.max(1, count - 1)].sort(() => Math.random() - 0.5);
-        nums.forEach((n) => {
-          const btn = document.createElement("button");
-          btn.textContent = String(n);
-          btn.onclick = () => checkAnswer(String(n));
-          choicesEl.appendChild(btn);
-        });
-      } else {
-        const item = riddles[Math.floor(Math.random() * riddles.length)];
-        answer = item.correct;
-        promptEl.textContent = item.q;
-        boardEl.textContent = "🌙 ✨ 🏮 ✨ 🎁";
-
-        const shuffled = [...item.options].sort(() => Math.random() - 0.5);
-        shuffled.forEach((opt) => {
-          const btn = document.createElement("button");
-          btn.textContent = opt;
-          btn.onclick = () => checkAnswer(opt);
-          choicesEl.appendChild(btn);
-        });
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.rate = 1.05;
+        msg.pitch = 1.2;
+        window.speechSynthesis.speak(msg);
       }
     }
 
-    function checkAnswer(chosen) {
-      const fb = document.getElementById("feedback");
-      if (chosen === answer) {
-        stars += 1;
-        document.getElementById("stars").textContent = "Stars Collected: ⭐ " + stars;
-        fb.textContent = "Mubarak! Great job—you earned a star!";
+    function startGame(mode) {
+      currentMode = mode;
+      roundCorrect = 0;
+      document.getElementById('progress').textContent = roundCorrect;
+      document.getElementById('menu-screen').classList.add('hidden');
+      document.getElementById('win-screen').style.display = 'none';
+      document.getElementById('game-screen').classList.remove('hidden');
+      nextQuestion();
+    }
+
+    function goHome() {
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('win-screen').style.display = 'none';
+      document.getElementById('menu-screen').classList.remove('hidden');
+    }
+
+    function playAgain() {
+      startGame(currentMode);
+    }
+
+    function shuffle(arr) {
+      return arr.sort(() => Math.random() - 0.5);
+    }
+
+    function nextQuestion() {
+      isLocked = false;
+      document.getElementById('feedback').textContent = '';
+      const emojiEl = document.getElementById('emoji-clue');
+      const qEl = document.getElementById('question-text');
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+
+      let opts = [];
+
+      if (currentMode === 'math') {
+        const useMultiply = Math.random() > 0.4;
+        if (useMultiply) {
+          const a = Math.floor(Math.random() * 8) + 2;
+          const b = Math.floor(Math.random() * 9) + 1;
+          currentAnswer = String(a * b);
+          emojiEl.textContent = '✖️';
+          qEl.textContent = `What is ${a} × ${b} ?`;
+          opts = [a * b];
+          while (opts.length < 4) {
+            let fake = (a * b) + Math.floor(Math.random() * 11) - 5;
+            if (fake > 0 && !opts.includes(fake)) opts.push(fake);
+          }
+        } else {
+          const a = Math.floor(Math.random() * 15) + 3;
+          const b = Math.floor(Math.random() * 15) + 2;
+          currentAnswer = String(a + b);
+          emojiEl.textContent = '➕';
+          qEl.textContent = `What is ${a} + ${b} ?`;
+          opts = [a + b];
+          while (opts.length < 4) {
+            let fake = (a + b) + Math.floor(Math.random() * 9) - 4;
+            if (fake > 0 && !opts.includes(fake)) opts.push(fake);
+          }
+        }
+        opts = shuffle(opts.map(String));
+      } else if (currentMode === 'word') {
+        const item = wordList[Math.floor(Math.random() * wordList.length)];
+        currentAnswer = item.word[item.missing];
+        emojiEl.textContent = item.clue;
+        qEl.textContent = `Fill the missing letter:\n${item.hint}`;
+        opts = shuffle([...item.options]);
       } else {
-        fb.textContent = "Nice try! Look closely and tap another choice.";
+        const item = factsList[Math.floor(Math.random() * factsList.length)];
+        currentAnswer = item.a;
+        emojiEl.textContent = item.emoji;
+        qEl.textContent = item.q;
+        opts = shuffle([...item.opts]);
+      }
+
+      opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(btn, opt);
+        grid.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(btn, selected) {
+      if (isLocked) return;
+      isLocked = true;
+
+      const fb = document.getElementById('feedback');
+
+      if (selected === currentAnswer) {
+        btn.classList.add('correct');
+        score++;
+        streak++;
+        roundCorrect++;
+        document.getElementById('score').textContent = score;
+        document.getElementById('streak').textContent = streak;
+        document.getElementById('progress').textContent = roundCorrect;
+
+        fb.style.color = '#1e8449';
+        fb.textContent = 'Awesome! You got it! ⭐';
+        playTone(523.25, 0.15);
+        setTimeout(() => playTone(659.25, 0.15), 100);
+        setTimeout(() => playTone(783.99, 0.25), 200);
+
+        if (roundCorrect >= 5) {
+          setTimeout(triggerWin, 800);
+        } else {
+          setTimeout(nextQuestion, 1100);
+        }
+      } else {
+        btn.classList.add('wrong');
+        streak = 0;
+        document.getElementById('streak').textContent = streak;
+        fb.style.color = '#c0392b';
+        fb.textContent = `Nice try! The answer is ${currentAnswer}`;
+        playTone(220, 0.3, 'sawtooth');
+        setTimeout(nextQuestion, 1600);
       }
     }
 
-    nextRound();
+    function triggerWin() {
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('win-screen').style.display = 'block';
+      speakText("I win! I win! Hooray! You are a super champion!");
+      startConfetti();
+    }
+
+    // Simple Confetti Animation
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let pieces = [];
+
+    function startConfetti() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      pieces = [];
+      const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ff9900'];
+      for (let i = 0; i < 120; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          r: Math.random() * 8 + 4,
+          d: Math.random() * 5 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          p.y += p.d;
+          if (p.y > canvas.height) p.y = -10;
+        });
+        frames++;
+        if (frames < 180) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
   </script>
-
-
-</body></html>
+</body>
+</html>
