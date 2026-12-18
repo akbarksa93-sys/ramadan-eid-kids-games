@@ -20,7 +20,20 @@
 #winScreen{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,#fff176,#ffd700,#ff9900);z-index:9997;text-align:center;padding:12vh 14px;overflow:auto}
 .win-title{font-size:3.6rem;font-weight:900;color:#fff;text-shadow:0 4px 0 #800080;animation:pop .6s ease infinite alternate}@keyframes pop{to{transform:scale(1.06)}}
 .back-btn{background:#666;color:#fff;border:none;padding:9px 16px;border-radius:8px;margin-top:14px;cursor:pointer;font-weight:bold}
-#road{position:relative;height:420px;background:repeating-linear-gradient(#444 0 40px,#555 40px 80px);border-radius:14px;overflow:hidden;border:4px solid #222}.lane-line{position:absolute;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#fff 0 30px,transparent 30px 60px)}#raceCar{position:absolute;bottom:12px;font-size:64px;transition:left .15s;transform:translateX(-50%)}.race-item{position:absolute;font-size:42px;transform:translateX(-50%)}.race-btn{background:#ff9900;color:#fff;border:none;padding:18px 34px;border-radius:14px;font-size:1.6rem;font-weight:bold;cursor:pointer;margin:10px 6px 0}
+#road{position:relative;height:420px;background:#3a3f47;border-radius:14px;overflow:hidden;border:5px solid #222;box-shadow:inset 0 0 24px rgba(0,0,0,.5);touch-action:manipulation;cursor:pointer}
+.road-shoulder{position:absolute;top:0;bottom:0;width:14px;background:repeating-linear-gradient(#e74c3c 0 28px,#fff 28px 56px);animation:roadScroll .45s linear infinite;z-index:1}
+.road-shoulder.left{left:0}.road-shoulder.right{right:0}
+.lane-line{position:absolute;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#ffd700 0 28px,transparent 28px 58px);animation:roadScroll .45s linear infinite}
+@keyframes roadScroll{from{background-position-y:0}to{background-position-y:58px}}
+#raceCar{position:absolute;bottom:14px;font-size:62px;transition:left .14s ease-out,transform .14s ease-out;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+#raceCar.tilt-left{transform:translateX(-50%) rotate(-14deg) scale(1.05)}
+#raceCar.tilt-right{transform:translateX(-50%) rotate(14deg) scale(1.05)}
+.race-item{position:absolute;font-size:40px;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+.race-hud{display:flex;justify-content:space-between;align-items:center;background:#f3e8ff;color:#4b0082;font-weight:bold;padding:8px 14px;border-radius:10px;margin-bottom:8px;font-size:1rem}
+.race-prog{height:10px;background:#ede9fe;border-radius:99px;overflow:hidden;margin-bottom:10px}
+.race-prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#ff9900,#2ecc71);transition:width .25s}
+.race-btn{background:#ff9900;color:#fff;border:none;padding:16px 32px;border-radius:14px;font-size:1.45rem;font-weight:bold;cursor:pointer;margin:10px 6px 0;box-shadow:0 4px 0 #c97600}
+.race-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #c97600}
 canvas#fireworks{position:fixed;inset:0;pointer-events:none;z-index:9998}
 </style></head><body>
 <canvas id="fireworks"></canvas>
@@ -34,7 +47,27 @@ canvas#fireworks{position:fixed;inset:0;pointer-events:none;z-index:9998}
 <div id="quizContent"><div class="q-box"><div id="qEmoji" style="font-size:2.8rem"></div><div id="qText" class="q-text"></div></div><div id="optsGrid" class="opts"></div><div id="feedback" style="font-size:1.2rem;font-weight:bold;margin-top:10px;min-height:28px"></div></div>
 <div id="abcContent" style="display:none"><h2 style="color:#800080">🔊 Tap a Letter!</h2><p id="abcDisplay" style="font-weight:bold;color:#ff9900;min-height:28px">Say it with me!</p><div id="azGrid" class="az-grid"></div></div>
 <div id="memContent" style="display:none"><h2 style="color:#800080">🧠 Find the Pairs!</h2><p id="memMsg" style="font-weight:bold;color:#ff9900;min-height:28px">Tap two cards</p><div id="memGrid" class="mem-grid"></div></div>
-<div id="raceContent" style="display:none"><h2 style="color:#800080">🏎️ Turbo Car Race!</h2><p id="raceMsg" style="font-weight:bold;color:#ff9900;min-height:28px">Collect 10 stars! ⭐ 0/10</p><div id="road"><div class="lane-line" style="left:33%"></div><div class="lane-line" style="left:66%"></div><div id="raceCar">🏎️</div></div><button class="race-btn" onclick="moveCar(-1)">◀ LEFT</button><button class="race-btn" onclick="moveCar(1)">RIGHT ▶</button></div>
+<div id="raceContent" style="display:none">
+  <h2 style="color:#800080;margin-bottom:8px">🏎️ Turbo Car Race!</h2>
+  <div class="race-hud">
+    <span id="raceLives">❤️❤️❤️</span>
+    <span id="raceStarCount">⭐ 0 / 10</span>
+    <span id="raceSpeedHud">60 km/h</span>
+  </div>
+  <div class="race-prog"><div id="raceProgBar" class="race-prog-bar"></div></div>
+  <p id="raceMsg" style="font-weight:bold;color:#ff9900;min-height:24px;margin-bottom:6px">Tap a lane or use arrows! Collect 10 stars!</p>
+  <div id="road" onclick="tapRoad(event)">
+    <div class="road-shoulder left"></div>
+    <div class="road-shoulder right"></div>
+    <div class="lane-line" style="left:33%"></div>
+    <div class="lane-line" style="left:66%"></div>
+    <div id="raceCar">🏎️</div>
+  </div>
+  <div>
+    <button class="race-btn" onclick="moveCar(-1)">◀ LEFT</button>
+    <button class="race-btn" onclick="moveCar(1)">RIGHT ▶</button>
+  </div>
+</div>
 <button class="back-btn" onclick="closeGame()">⬅ Back to All Games</button></div>
 <div id="winScreen"><div class="win-title">🎉 CONGRATULATIONS! 🎉</div><div class="win-title" style="font-size:2.6rem">YOU WIN!</div><div style="font-size:3rem;margin:14px">👏🏆👏🏆👏</div><p style="font-weight:bold;font-size:1.6rem;color:#3b0066;margin-bottom:18px">Well Done Champion!</p><button class="play-btn" style="font-size:1.3rem;padding:16px 36px;border-radius:30px" onclick="playAgain()">▶ Play Again</button><br><button class="back-btn" onclick="closeGame()">⬅ Back to All Games</button></div>
 <script>
@@ -99,21 +132,93 @@ function check(b,v){if(locked)return;locked=true;stopTimer();let f=document.getE
 if(v===currentAnswer){b.classList.add('correct');score++;roundCorrect++;document.getElementById('score').textContent=score;document.getElementById('progress').textContent=roundCorrect;f.style.color='#1e8449';f.textContent='Great job! ⭐';if(roundCorrect>=5)setTimeout(win,600);else setTimeout(nextQ,900)}
 else{b.classList.add('wrong');document.querySelectorAll('.opt-btn').forEach(x=>{if(x.textContent===currentAnswer)x.classList.add('correct')});f.style.color='#c0392b';f.textContent='Answer: '+currentAnswer;setTimeout(nextQ,1200)}}
 
-let raceLane=1,raceStars=0,raceSpeed=4,raceTimer=null,raceItems=[];
-function laneX(l){return [17,50,83][l]+'%'}
-function moveCar(d){raceLane=Math.max(0,Math.min(2,raceLane+d));document.getElementById('raceCar').style.left=laneX(raceLane);try{ensureAudio();tone(200+raceSpeed*40,0,.18,.35,'sawtooth')}catch(e){}}
-document.addEventListener('keydown',e=>{if(currentMode!=='race')return;if(e.key==='ArrowLeft')moveCar(-1);if(e.key==='ArrowRight')moveCar(1)});
+let raceLane=1,raceStars=0,raceLives=3,raceSpeed=4.5,raceTimer=null,raceItems=[],lastSpawnLane=-1;
+function laneX(l){return [19,50,81][l]+'%'}
+function updateRaceHud(){
+  document.getElementById('raceLives').textContent='❤️'.repeat(raceLives)+'🖤'.repeat(3-raceLives);
+  document.getElementById('raceStarCount').textContent='⭐ '+raceStars+' / 10';
+  document.getElementById('raceSpeedHud').textContent=Math.round(50+raceSpeed*12)+' km/h';
+  document.getElementById('raceProgBar').style.width=(raceStars*10)+'%';
+}
+function tiltCar(dir){
+  let car=document.getElementById('raceCar');
+  car.classList.remove('tilt-left','tilt-right');
+  if(dir<0)car.classList.add('tilt-left');
+  else if(dir>0)car.classList.add('tilt-right');
+  setTimeout(()=>car.classList.remove('tilt-left','tilt-right'),180);
+}
+function moveCar(d){
+  let next=Math.max(0,Math.min(2,raceLane+d));
+  if(next===raceLane)return;
+  raceLane=next;
+  document.getElementById('raceCar').style.left=laneX(raceLane);
+  tiltCar(d);
+  try{ensureAudio();tone(220+raceSpeed*35,0,.12,.28,'sawtooth')}catch(e){}
+}
+function tapRoad(e){
+  if(currentMode!=='race')return;
+  let r=e.currentTarget.getBoundingClientRect();
+  let x=(e.clientX-r.left)/r.width;
+  let target=x<0.33?0:x<0.66?1:2;
+  if(target!==raceLane)moveCar(target-raceLane>0?1:-1);
+}
+document.addEventListener('keydown',e=>{
+  if(currentMode!=='race')return;
+  if(e.key==='ArrowLeft')moveCar(-1);
+  if(e.key==='ArrowRight')moveCar(1);
+});
 function stopRace(){if(raceTimer)clearInterval(raceTimer);raceTimer=null}
-function startRace(){stopRace();raceLane=1;raceStars=0;raceSpeed=4;raceItems.forEach(i=>i.el.remove());raceItems=[];
-document.getElementById('raceCar').style.left=laneX(1);document.getElementById('raceMsg').textContent='Collect 10 stars! ⭐ 0/10';
-let tick=0;raceTimer=setInterval(()=>{tick++;
-if(tick%28===0){let lane=Math.floor(Math.random()*3);let isStar=Math.random()>.35;let el=document.createElement('div');el.className='race-item';el.textContent=isStar?(Math.random()>.5?'⭐':'🪙'):'🚧';el.style.left=laneX(lane);el.style.top='-50px';document.getElementById('road').appendChild(el);raceItems.push({el,lane,y:-50,star:isStar})}
-raceItems.forEach(i=>{i.y+=raceSpeed;i.el.style.top=i.y+'px'});
-raceItems=raceItems.filter(i=>{if(i.y>330&&i.y<400&&i.lane===raceLane){i.el.remove();
-if(i.star){raceStars++;score++;document.getElementById('score').textContent=score;raceSpeed=Math.min(11,raceSpeed+.7);document.getElementById('raceMsg').textContent='Vroom! ⭐ '+raceStars+'/10 Speed up!';try{ensureAudio();tone(1047,0,.2,.5)}catch(e){}if(raceStars>=10){stopRace();setTimeout(win,400)}}
-else{raceSpeed=Math.max(4,raceSpeed-2);document.getElementById('raceMsg').textContent='Oops cone! Slow down 🚧 ⭐ '+raceStars+'/10';try{ensureAudio();tone(160,0,.3,.5,'square')}catch(e){}}
-return false}if(i.y>430){i.el.remove();return false}return true});
-},30)}
+function startRace(){
+  stopRace();
+  raceLane=1;raceStars=0;raceLives=3;raceSpeed=4.5;lastSpawnLane=-1;
+  raceItems.forEach(i=>i.el.remove());raceItems=[];
+  document.getElementById('raceCar').style.left=laneX(1);
+  document.getElementById('raceMsg').textContent='Collect 10 stars & dodge the cones!';
+  updateRaceHud();
+  let tick=0;
+  raceTimer=setInterval(()=>{
+    tick++;
+    let spawnRate=Math.max(18,Math.round(30-raceSpeed));
+    if(tick%spawnRate===0){
+      let lane=Math.floor(Math.random()*3);
+      if(lane===lastSpawnLane)lane=(lane+1+Math.floor(Math.random()*2))%3;
+      lastSpawnLane=lane;
+      let isStar=Math.random()>.38;
+      let el=document.createElement('div');
+      el.className='race-item';
+      el.textContent=isStar?(Math.random()>.5?'⭐':'🪙'):(Math.random()>.5?'🚧':'🪨');
+      el.style.left=laneX(lane);
+      el.style.top='-50px';
+      document.getElementById('road').appendChild(el);
+      raceItems.push({el,lane,y:-50,star:isStar});
+    }
+    raceItems.forEach(i=>{i.y+=raceSpeed;i.el.style.top=i.y+'px'});
+    raceItems=raceItems.filter(i=>{
+      if(i.y>325&&i.y<402&&i.lane===raceLane){
+        i.el.remove();
+        if(i.star){
+          raceStars++;score++;
+          document.getElementById('score').textContent=score;
+          raceSpeed=Math.min(11,raceSpeed+.65);
+          document.getElementById('raceMsg').textContent='Turbo Star! ⭐ '+raceStars+'/10';
+          updateRaceHud();
+          try{ensureAudio();tone(987,0,.09,.4);tone(1319,.08,.18,.4)}catch(e){}
+          if(raceStars>=10){stopRace();setTimeout(win,350)}
+        }else{
+          raceLives--;
+          raceSpeed=Math.max(4.5,raceSpeed-2);
+          document.getElementById('raceMsg').textContent=raceLives>0?'Ouch! Dodge the cones! 🚧':'Out of hearts! Restarting...';
+          updateRaceHud();
+          try{ensureAudio();tone(160,0,.28,.45,'square')}catch(e){}
+          if(raceLives<=0){stopRace();setTimeout(startRace,1200)}
+        }
+        return false;
+      }
+      if(i.y>435){i.el.remove();return false}
+      return true;
+    });
+  },28);
+}
 function fireworks(){let c=document.getElementById('fireworks'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let s=[],fr=0,cols=['#ff3838','#ff9f1a','#fff200','#32ff7e','#18dcff','#ff6b81','#800080'];
 function burst(){let bx=Math.random()*c.width*.8+c.width*.1,by=Math.random()*c.height*.5+c.height*.1,col=cols[Math.floor(Math.random()*cols.length)];for(let i=0;i<50;i++){let a=Math.PI*2*i/50,sp=Math.random()*5+2;s.push({x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a:1,col})}}
 burst();setTimeout(burst,350);setTimeout(burst,750);setTimeout(burst,1200);
