@@ -20,6 +20,7 @@
 #winScreen{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,#fff176,#ffd700,#ff9900);z-index:9997;text-align:center;padding:12vh 14px;overflow:auto}
 .win-title{font-size:3.6rem;font-weight:900;color:#fff;text-shadow:0 4px 0 #800080;animation:pop .6s ease infinite alternate}@keyframes pop{to{transform:scale(1.06)}}
 .back-btn{background:#666;color:#fff;border:none;padding:9px 16px;border-radius:8px;margin-top:14px;cursor:pointer;font-weight:bold}
+#road{position:relative;height:420px;background:repeating-linear-gradient(#444 0 40px,#555 40px 80px);border-radius:14px;overflow:hidden;border:4px solid #222}.lane-line{position:absolute;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#fff 0 30px,transparent 30px 60px)}#raceCar{position:absolute;bottom:12px;font-size:64px;transition:left .15s;transform:translateX(-50%)}.race-item{position:absolute;font-size:42px;transform:translateX(-50%)}.race-btn{background:#ff9900;color:#fff;border:none;padding:18px 34px;border-radius:14px;font-size:1.6rem;font-weight:bold;cursor:pointer;margin:10px 6px 0}
 canvas#fireworks{position:fixed;inset:0;pointer-events:none;z-index:9998}
 </style></head><body>
 <canvas id="fireworks"></canvas>
@@ -33,6 +34,7 @@ canvas#fireworks{position:fixed;inset:0;pointer-events:none;z-index:9998}
 <div id="quizContent"><div class="q-box"><div id="qEmoji" style="font-size:2.8rem"></div><div id="qText" class="q-text"></div></div><div id="optsGrid" class="opts"></div><div id="feedback" style="font-size:1.2rem;font-weight:bold;margin-top:10px;min-height:28px"></div></div>
 <div id="abcContent" style="display:none"><h2 style="color:#800080">🔊 Tap a Letter!</h2><p id="abcDisplay" style="font-weight:bold;color:#ff9900;min-height:28px">Say it with me!</p><div id="azGrid" class="az-grid"></div></div>
 <div id="memContent" style="display:none"><h2 style="color:#800080">🧠 Find the Pairs!</h2><p id="memMsg" style="font-weight:bold;color:#ff9900;min-height:28px">Tap two cards</p><div id="memGrid" class="mem-grid"></div></div>
+<div id="raceContent" style="display:none"><h2 style="color:#800080">🏎️ Turbo Car Race!</h2><p id="raceMsg" style="font-weight:bold;color:#ff9900;min-height:28px">Collect 10 stars! ⭐ 0/10</p><div id="road"><div class="lane-line" style="left:33%"></div><div class="lane-line" style="left:66%"></div><div id="raceCar">🏎️</div></div><button class="race-btn" onclick="moveCar(-1)">◀ LEFT</button><button class="race-btn" onclick="moveCar(1)">RIGHT ▶</button></div>
 <button class="back-btn" onclick="closeGame()">⬅ Back to All Games</button></div>
 <div id="winScreen"><div class="win-title">🎉 CONGRATULATIONS! 🎉</div><div class="win-title" style="font-size:2.6rem">YOU WIN!</div><div style="font-size:3rem;margin:14px">👏🏆👏🏆👏</div><p style="font-weight:bold;font-size:1.6rem;color:#3b0066;margin-bottom:18px">Well Done Champion!</p><button class="play-btn" style="font-size:1.3rem;padding:16px 36px;border-radius:30px" onclick="playAgain()">▶ Play Again</button><br><button class="back-btn" onclick="closeGame()">⬅ Back to All Games</button></div>
 <script>
@@ -50,7 +52,8 @@ const GAMES=[
 ['odd','facts','Brain Teaser','🔍','Odd One Out','Find the item that does not belong in the group!'],
 ['memory','facts','Memory','🧠','Memory Match','Flip cards and find all animal pairs! NEW'],
 ['sound','facts','Animal Sounds','🐶','Animal Sounds','Who says Woof, Meow, Moo and Quack? NEW'],
-['shape','facts','Shapes','🔺','Shapes Puzzle','Find circle, square, triangle and heart! NEW']];
+['shape','facts','Shapes','🔺','Shapes Puzzle','Find circle, square, triangle and heart! NEW'],
+['race','facts','Car Race','🏎️','Turbo Car Race','Move left right, collect 10 stars, avoid cones! NEW']];
 document.getElementById('gamesGrid').innerHTML=GAMES.map(g=>`<div class="card" data-cat="${g[1]}" data-tags="${g[4].toLowerCase()}"><div><span class="badge">${g[2]}</span><div class="card-icon">${g[3]}</div><h3>${g[4]}</h3><p>${g[5]}</p></div><button class="play-btn" onclick="openGame('${g[0]}')">${g[0]==='abc'?'Open Board':'Play Now'}</button></div>`).join('');
 const QS=12;let activeCat='all',currentMode='',currentAnswer='',score=0,roundCorrect=0,locked=false,audioCtx=null,timerId=null,timeLeft=QS;
 const DATA={
@@ -77,9 +80,9 @@ function renderTimer(){let b=document.getElementById('timerBadge'),bar=document.
 function startTimer(){stopTimer();timeLeft=QS;renderTimer();timerId=setInterval(()=>{if(locked)return stopTimer();timeLeft--;renderTimer();if(timeLeft<=0){stopTimer();locked=true;document.querySelectorAll('.opt-btn').forEach(b=>{if(b.textContent===currentAnswer)b.classList.add('correct')});let f=document.getElementById('feedback');f.style.color='#c0392b';f.textContent="Time's up! Answer: "+currentAnswer;setTimeout(nextQ,1250)}},1000)}
 function show(id,on){document.getElementById(id).style.display=on}
 function openGame(m){stopTimer();currentMode=m;roundCorrect=0;show('winScreen','none');show('hubControls','none');show('gamesGrid','none');show('gameArea','block');
-let special=(m==='abc'||m==='memory');show('quizStats',special?'none':'flex');show('timerWrap',special?'none':'block');show('quizContent',special?'none':'block');show('abcContent',m==='abc'?'block':'none');show('memContent',m==='memory'?'block':'none');
-if(m==='abc')buildAZ();else if(m==='memory')buildMemory();else{document.getElementById('progress').textContent=0;nextQ()}}
-function closeGame(){stopTimer();show('winScreen','none');show('gameArea','none');show('hubControls','block');show('gamesGrid','grid')}
+let special=(m==='abc'||m==='memory'||m==='race');show('quizStats',special?'none':'flex');show('timerWrap',special?'none':'block');show('quizContent',special?'none':'block');show('abcContent',m==='abc'?'block':'none');show('memContent',m==='memory'?'block':'none');show('raceContent',m==='race'?'block':'none');if(m!=='race')stopRace();
+if(m==='abc')buildAZ();else if(m==='memory')buildMemory();else if(m==='race')startRace();else{document.getElementById('progress').textContent=0;nextQ()}}
+function closeGame(){stopTimer();stopRace();show('winScreen','none');show('gameArea','none');show('hubControls','block');show('gamesGrid','grid')}
 function playAgain(){openGame(currentMode)}
 function buildAZ(){let g=document.getElementById('azGrid');if(g.children.length)return;'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch=>{let b=document.createElement('button');b.className='az-btn';b.textContent=ch;b.onclick=()=>{document.getElementById('abcDisplay').textContent='Letter '+ch+'!';speak(ch)};g.appendChild(b)})}
 let memFirst=null,memLock=false,memPairs=0;
@@ -95,6 +98,22 @@ opts.sort(()=>Math.random()-.5).forEach(o=>{let b=document.createElement('button
 function check(b,v){if(locked)return;locked=true;stopTimer();let f=document.getElementById('feedback');
 if(v===currentAnswer){b.classList.add('correct');score++;roundCorrect++;document.getElementById('score').textContent=score;document.getElementById('progress').textContent=roundCorrect;f.style.color='#1e8449';f.textContent='Great job! ⭐';if(roundCorrect>=5)setTimeout(win,600);else setTimeout(nextQ,900)}
 else{b.classList.add('wrong');document.querySelectorAll('.opt-btn').forEach(x=>{if(x.textContent===currentAnswer)x.classList.add('correct')});f.style.color='#c0392b';f.textContent='Answer: '+currentAnswer;setTimeout(nextQ,1200)}}
+
+let raceLane=1,raceStars=0,raceSpeed=4,raceTimer=null,raceItems=[];
+function laneX(l){return [17,50,83][l]+'%'}
+function moveCar(d){raceLane=Math.max(0,Math.min(2,raceLane+d));document.getElementById('raceCar').style.left=laneX(raceLane);try{ensureAudio();tone(200+raceSpeed*40,0,.18,.35,'sawtooth')}catch(e){}}
+document.addEventListener('keydown',e=>{if(currentMode!=='race')return;if(e.key==='ArrowLeft')moveCar(-1);if(e.key==='ArrowRight')moveCar(1)});
+function stopRace(){if(raceTimer)clearInterval(raceTimer);raceTimer=null}
+function startRace(){stopRace();raceLane=1;raceStars=0;raceSpeed=4;raceItems.forEach(i=>i.el.remove());raceItems=[];
+document.getElementById('raceCar').style.left=laneX(1);document.getElementById('raceMsg').textContent='Collect 10 stars! ⭐ 0/10';
+let tick=0;raceTimer=setInterval(()=>{tick++;
+if(tick%28===0){let lane=Math.floor(Math.random()*3);let isStar=Math.random()>.35;let el=document.createElement('div');el.className='race-item';el.textContent=isStar?(Math.random()>.5?'⭐':'🪙'):'🚧';el.style.left=laneX(lane);el.style.top='-50px';document.getElementById('road').appendChild(el);raceItems.push({el,lane,y:-50,star:isStar})}
+raceItems.forEach(i=>{i.y+=raceSpeed;i.el.style.top=i.y+'px'});
+raceItems=raceItems.filter(i=>{if(i.y>330&&i.y<400&&i.lane===raceLane){i.el.remove();
+if(i.star){raceStars++;score++;document.getElementById('score').textContent=score;raceSpeed=Math.min(11,raceSpeed+.7);document.getElementById('raceMsg').textContent='Vroom! ⭐ '+raceStars+'/10 Speed up!';try{ensureAudio();tone(1047,0,.2,.5)}catch(e){}if(raceStars>=10){stopRace();setTimeout(win,400)}}
+else{raceSpeed=Math.max(4,raceSpeed-2);document.getElementById('raceMsg').textContent='Oops cone! Slow down 🚧 ⭐ '+raceStars+'/10';try{ensureAudio();tone(160,0,.3,.5,'square')}catch(e){}}
+return false}if(i.y>430){i.el.remove();return false}return true});
+},30)}
 function fireworks(){let c=document.getElementById('fireworks'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let s=[],fr=0,cols=['#ff3838','#ff9f1a','#fff200','#32ff7e','#18dcff','#ff6b81','#800080'];
 function burst(){let bx=Math.random()*c.width*.8+c.width*.1,by=Math.random()*c.height*.5+c.height*.1,col=cols[Math.floor(Math.random()*cols.length)];for(let i=0;i<50;i++){let a=Math.PI*2*i/50,sp=Math.random()*5+2;s.push({x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a:1,col})}}
 burst();setTimeout(burst,350);setTimeout(burst,750);setTimeout(burst,1200);
