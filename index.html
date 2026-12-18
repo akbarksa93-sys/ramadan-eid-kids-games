@@ -1,219 +1,102 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Kids Fun & Learning Arcade</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kids Fun & Learning Arcade</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Trebuchet MS',Arial,sans-serif}body{background:#f8f5fc;color:#333;padding-bottom:40px}
-.header{background:#4b1d95;color:#fff;text-align:center;padding:28px 16px;border-bottom:5px solid #ff9900}.header h1{font-size:1.9rem;margin-bottom:6px}.header p{font-size:.95rem;opacity:.92;max-width:720px;margin:0 auto}
-.controls{max-width:960px;margin:22px auto 10px;padding:0 15px;text-align:center}#searchInput{width:100%;max-width:500px;padding:12px 16px;font-size:1rem;border:2px solid #800080;border-radius:8px;outline:none;margin-bottom:14px}
+.header{background:#4b1d95;color:#fff;text-align:center;padding:28px 16px;border-bottom:5px solid #ff9900}.header h1{font-size:1.9rem;margin-bottom:6px}
+.controls{max-width:960px;margin:22px auto 10px;padding:0 15px;text-align:center}#searchInput{width:100%;max-width:500px;padding:12px 16px;border:2px solid #800080;border-radius:8px;margin-bottom:14px;font-size:1rem}
 .filter-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:18px}.filter-btn{background:#800080;color:#fff;border:none;padding:9px 18px;border-radius:6px;font-weight:bold;cursor:pointer}.filter-btn.active{background:#ff9900}
-.grid{max-width:1080px;margin:0 auto;padding:10px 15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:#fff;border:2px solid #800080;border-radius:14px;padding:20px 15px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:space-between}
-.badge{display:inline-block;background:#800080;color:#fff;font-size:.78rem;font-weight:bold;padding:4px 10px;border-radius:20px;margin-bottom:10px}.card-icon{font-size:3.2rem;margin:6px 0 10px}.card h3{color:#800080;font-size:1.2rem;margin-bottom:6px}.card p{font-size:.9rem;color:#555;margin-bottom:14px}
-.play-btn{background:#ff9900;color:#fff;border:none;padding:11px 22px;border-radius:8px;font-size:1rem;font-weight:bold;cursor:pointer;margin-top:auto}
+.grid{max-width:1080px;margin:auto;padding:10px 15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#fff;border:2px solid #800080;border-radius:14px;padding:20px 15px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.badge{background:#800080;color:#fff;font-size:.78rem;font-weight:bold;padding:4px 10px;border-radius:20px}.card-icon{font-size:3.2rem;margin:10px}.card h3{color:#800080;margin-bottom:6px}.card p{font-size:.9rem;color:#555;margin-bottom:14px}
+.play-btn{background:#ff9900;color:#fff;border:none;padding:11px 22px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:auto;font-size:1rem}
 #gameArea{display:none;max-width:620px;margin:20px auto;background:#fff;border:4px solid #800080;border-radius:18px;padding:22px;text-align:center;position:relative;z-index:2}
 .stats{display:flex;flex-wrap:wrap;justify-content:space-around;gap:8px;background:#f3e8ff;padding:10px;border-radius:10px;font-weight:bold;color:#4b0082;margin-bottom:12px}
-.timer-pill{background:#800080;color:#fff;padding:3px 10px;border-radius:20px}
-.timer-pill.urgent{background:#e74c3c}
-.timer-track{width:100%;height:10px;background:#ede9fe;border-radius:999px;overflow:hidden;margin-bottom:14px;border:1px solid #c4b5fd}
-.timer-bar{height:100%;width:100%;background:linear-gradient(90deg,#ff9900,#2ecc71);transition:width .25s linear}
-.timer-bar.urgent{background:#e74c3c}
-.q-box{background:#fff9db;border:2px dashed #ff9900;border-radius:12px;padding:18px;margin-bottom:15px}.q-text{font-size:1.5rem;font-weight:bold;white-space:pre-line}
+.timer-pill{background:#800080;color:#fff;padding:3px 10px;border-radius:20px}.timer-pill.urgent{background:#e74c3c}
+.timer-track{height:10px;background:#ede9fe;border-radius:99px;overflow:hidden;margin-bottom:14px}.timer-bar{height:100%;width:100%;background:linear-gradient(90deg,#ff9900,#2ecc71);transition:width .25s}.timer-bar.urgent{background:#e74c3c}
+.q-box{background:#fff9db;border:2px dashed #ff9900;border-radius:12px;padding:18px;margin-bottom:15px}.q-text{font-size:1.5rem;font-weight:bold;white-space:pre-line;word-break:break-word}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opt-btn{background:#800080;color:#fff;border:none;padding:14px;border-radius:10px;font-size:1.2rem;font-weight:bold;cursor:pointer}.opt-btn.correct{background:#2ecc71}.opt-btn.wrong{background:#e74c3c}
-.az-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-top:10px}.az-btn{background:#ff9900;color:#fff;border:none;padding:14px 0;border-radius:10px;font-size:1.25rem;font-weight:bold;cursor:pointer}
+.az-grid,.mem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-top:10px}.mem-grid{grid-template-columns:repeat(4,1fr)}
+.az-btn,.mem-btn{background:#ff9900;color:#fff;border:none;padding:16px 0;border-radius:10px;font-size:1.6rem;font-weight:bold;cursor:pointer}.mem-btn.matched{background:#2ecc71}
 #winScreen{display:none;position:fixed;inset:0;background:radial-gradient(circle at top,#fff176,#ffd700,#ff9900);z-index:9997;text-align:center;padding:12vh 14px;overflow:auto}
-.win-title{font-size:3.6rem;font-weight:900;color:#fff;text-shadow:0 4px 0 #800080;line-height:1.15;animation:pop .6s ease infinite alternate}@keyframes pop{from{transform:scale(1)}to{transform:scale(1.06)}}
+.win-title{font-size:3.6rem;font-weight:900;color:#fff;text-shadow:0 4px 0 #800080;animation:pop .6s ease infinite alternate}@keyframes pop{to{transform:scale(1.06)}}
 .back-btn{background:#666;color:#fff;border:none;padding:9px 16px;border-radius:8px;margin-top:14px;cursor:pointer;font-weight:bold}
 canvas#fireworks{position:fixed;inset:0;pointer-events:none;z-index:9998}
 </style></head><body>
 <canvas id="fireworks"></canvas>
 <div class="header"><h1>🎮 KIDS FUN & LEARNING ARCADE</h1><p>Pick any game below, beat the 12-second clock, and unlock the YOU WIN fireworks celebration!</p></div>
-<div id="hubControls" class="controls"><input type="text" id="searchInput" placeholder="Search math, tables, spelling, ABC, colors, animals, opposites..." onkeyup="filterGames()">
-<div class="filter-row">
-  <button class="filter-btn active" onclick="setCategory('all',this)">All Games</button>
-  <button class="filter-btn" onclick="setCategory('math',this)">Math & Tables</button>
-  <button class="filter-btn" onclick="setCategory('words',this)">Words & ABC</button>
-  <button class="filter-btn" onclick="setCategory('facts',this)">Fun Facts & Colors</button>
-</div></div>
-<div id="gamesGrid" class="grid">
-  <div class="card" data-cat="math" data-tags="math tables multiplication addition numbers race"><div><span class="badge">Math & Tables</span><div class="card-icon">✖</div><h3>Math Race</h3><p>Addition & multiplication (2–9) with a 12s timer. Get 5 right to win!</p></div><button class="play-btn" onclick="openGame('math')">Play Now</button></div>
-  <div class="card" data-cat="math" data-tags="tables multiplication 2 3 4 5 6 7 8 9 times"><div><span class="badge">Tables Focus</span><div class="card-icon">🧮</div><h3>Times Tables</h3><p>Focused multiplication drills from 2× to 9× against the clock.</p></div><button class="play-btn" onclick="openGame('tables')">Play Now</button></div>
-  <div class="card" data-cat="math" data-tags="pattern sequence missing number counting skip"><div><span class="badge">Number Logic</span><div class="card-icon">🔢</div><h3>Missing Number</h3><p>Spot the pattern and fill in the missing number before time runs out!</p></div><button class="play-btn" onclick="openGame('number')">Play Now</button></div>
-  <div class="card" data-cat="words" data-tags="words spelling missing letter english emoji builder"><div><span class="badge">Words & ABC</span><div class="card-icon">🔤</div><h3>Word Builder</h3><p>Guess the missing letter using fun picture clues.</p></div><button class="play-btn" onclick="openGame('word')">Play Now</button></div>
-  <div class="card" data-cat="words" data-tags="abc alphabet voice sound board phonics letters"><div><span class="badge">Words & ABC</span><div class="card-icon">🔊</div><h3>A-to-Z Sound Board</h3><p>Tap any letter from A to Z to hear it spoken aloud!</p></div><button class="play-btn" onclick="openGame('abc')">Open Board</button></div>
-  <div class="card" data-cat="words" data-tags="opposites antonyms big small hot cold day night"><div><span class="badge">Word Pairs</span><div class="card-icon">🔄</div><h3>Opposite Words</h3><p>Match opposites like Hot/Cold, Big/Small, and Day/Night.</p></div><button class="play-btn" onclick="openGame('opposite')">Play Now</button></div>
-  <div class="card" data-cat="facts" data-tags="quiz facts animals space science geography trivia"><div><span class="badge">Fun Facts</span><div class="card-icon">🌍</div><h3>Fun Facts Quiz</h3><p>Discover cool facts about animals, planets, and nature.</p></div><button class="play-btn" onclick="openGame('fact')">Play Now</button></div>
-  <div class="card" data-cat="facts" data-tags="colors shapes toddler young kids red blue star circle"><div><span class="badge">Colors & Shapes</span><div class="card-icon">🎨</div><h3>Color & Shape Match</h3><p>Great for young learners! Spot colors and shapes with voice hints.</p></div><button class="play-btn" onclick="openGame('color')">Play Now</button></div>
-  <div class="card" data-cat="facts" data-tags="animals clues zoo wild pets sounds nature"><div><span class="badge">Animal Clues</span><div class="card-icon">🦁</div><h3>Animal Clue Game</h3><p>Read fun clues and pick the right animal friend!</p></div><button class="play-btn" onclick="openGame('animal')">Play Now</button></div>
-  <div class="card" data-cat="facts" data-tags="odd one out logic match different"><div><span class="badge">Brain Teaser</span><div class="card-icon">🔍</div><h3>Odd One Out</h3><p>Find the item that does not belong in the group!</p></div><button class="play-btn" onclick="openGame('odd')">Play Now</button></div>
-</div>
+<div id="hubControls" class="controls"><input id="searchInput" placeholder="Search games..." onkeyup="filterGames()"><div class="filter-row">
+<button class="filter-btn active" onclick="setCategory('all',this)">All Games</button><button class="filter-btn" onclick="setCategory('math',this)">Math & Tables</button><button class="filter-btn" onclick="setCategory('words',this)">Words & ABC</button><button class="filter-btn" onclick="setCategory('facts',this)">Fun Facts & Colors</button></div></div>
+<div id="gamesGrid" class="grid"></div>
 <div id="gameArea">
-  <div id="quizStats" class="stats">
-    <div>⭐ Stars: <span id="score">0</span></div>
-    <div>🎯 Goal: <span id="progress">0</span>/5</div>
-    <div>⏱ <span id="timerBadge" class="timer-pill">12s</span></div>
-  </div>
-  <div id="timerWrap" class="timer-track"><div id="timerBar" class="timer-bar"></div></div>
-  <div id="quizContent">
-    <div class="q-box"><div id="qEmoji" style="font-size:2.8rem;margin-bottom:6px"></div><div id="qText" class="q-text"></div></div>
-    <div id="optsGrid" class="opts"></div>
-    <div id="feedback" style="font-size:1.2rem;font-weight:bold;margin-top:10px;min-height:28px"></div>
-  </div>
-  <div id="abcContent" style="display:none"><h2 style="color:#800080;margin-bottom:6px">🔊 Tap a Letter!</h2><p id="abcDisplay" style="font-size:1.2rem;font-weight:bold;color:#ff9900;min-height:28px">Say it with me!</p><div id="azGrid" class="az-grid"></div></div>
-  <button class="back-btn" onclick="closeGame()">⬅ Back to All Games</button>
-</div>
-<div id="winScreen"><div class="win-title">🎉 CONGRATULATIONS! 🎉</div><div class="win-title" style="font-size:2.6rem">YOU WIN!</div><div style="font-size:3rem;margin:14px 0">👏🏆👏🏆👏</div><p style="font-weight:bold;font-size:1.6rem;color:#3b0066;margin-bottom:18px">Well Done Champion!</p><button class="play-btn" style="font-size:1.3rem;padding:16px 36px;border-radius:30px" onclick="playAgain()">▶ Play Again</button><br><button class="back-btn" style="font-size:1.1rem;padding:12px 24px" onclick="closeWin()">⬅ Back to All Games</button></div>
+<div id="quizStats" class="stats"><div>⭐ Stars: <span id="score">0</span></div><div>🎯 Goal: <span id="progress">0</span>/5</div><div>⏱ <span id="timerBadge" class="timer-pill">12s</span></div></div>
+<div id="timerWrap" class="timer-track"><div id="timerBar" class="timer-bar"></div></div>
+<div id="quizContent"><div class="q-box"><div id="qEmoji" style="font-size:2.8rem"></div><div id="qText" class="q-text"></div></div><div id="optsGrid" class="opts"></div><div id="feedback" style="font-size:1.2rem;font-weight:bold;margin-top:10px;min-height:28px"></div></div>
+<div id="abcContent" style="display:none"><h2 style="color:#800080">🔊 Tap a Letter!</h2><p id="abcDisplay" style="font-weight:bold;color:#ff9900;min-height:28px">Say it with me!</p><div id="azGrid" class="az-grid"></div></div>
+<div id="memContent" style="display:none"><h2 style="color:#800080">🧠 Find the Pairs!</h2><p id="memMsg" style="font-weight:bold;color:#ff9900;min-height:28px">Tap two cards</p><div id="memGrid" class="mem-grid"></div></div>
+<button class="back-btn" onclick="closeGame()">⬅ Back to All Games</button></div>
+<div id="winScreen"><div class="win-title">🎉 CONGRATULATIONS! 🎉</div><div class="win-title" style="font-size:2.6rem">YOU WIN!</div><div style="font-size:3rem;margin:14px">👏🏆👏🏆👏</div><p style="font-weight:bold;font-size:1.6rem;color:#3b0066;margin-bottom:18px">Well Done Champion!</p><button class="play-btn" style="font-size:1.3rem;padding:16px 36px;border-radius:30px" onclick="playAgain()">▶ Play Again</button><br><button class="back-btn" onclick="closeGame()">⬅ Back to All Games</button></div>
 <script>
-const QUESTION_SECONDS=12;
-let activeCat='all',currentMode='',currentAnswer='',score=0,roundCorrect=0,locked=false,audioCtx=null,timerId=null,timeLeft=QUESTION_SECONDS;
-const words=[{word:"APPLE",miss:1,e:"🍎",h:"A _ P L E",o:["P","B","T","O"]},{word:"LION",miss:2,e:"🦁",h:"L I _ N",o:["O","A","E","U"]},{word:"SUN",miss:1,e:"☀",h:"S _ N",o:["U","A","I","O"]},{word:"STAR",miss:2,e:"⭐",h:"S T _ R",o:["A","E","O","U"]},{word:"FISH",miss:1,e:"🐟",h:"F _ S H",o:["I","A","E","O"]},{word:"BOOK",miss:1,e:"📚",h:"B _ O K",o:["O","A","E","U"]}];
-const facts=[{q:"Which animal is the tallest?",a:"Giraffe",o:["Giraffe","Elephant","Lion","Bear"],e:"🦒"},{q:"What planet do we live on?",a:"Earth",o:["Mars","Earth","Jupiter","Venus"],e:"🌍"},{q:"How many legs does a spider have?",a:"8",o:["6","8","10","4"],e:"🕷"},{q:"How many days in one week?",a:"7",o:["5","6","7","8"],e:"📅"},{q:"Which animal has a long trunk?",a:"Elephant",o:["Elephant","Zebra","Dog","Fox"],e:"🐘"}];
-const colors=[{q:"Which emoji is a bright Star?",a:"⭐",o:["⭐","🔴","🟢","🟦"],e:"✨",say:"Find the star!"},{q:"Which emoji is a Red Heart?",a:"❤",o:["❤","💛","💙","💚"],e:"🎨",say:"Find the red heart!"},{q:"Which emoji is a Yellow Sun?",a:"☀",o:["☀","🌊","🌲","🍇"],e:"🌈",say:"Find the yellow sun!"},{q:"Which emoji is a Green Frog?",a:"🐸",o:["🐸","🍓","🍋","🫐"],e:"🎨",say:"Find the green frog!"}];
-const animals=[{q:"I say 'Meow' and like milk. Who am I?",a:"Cat",o:["Cat","Dog","Cow","Duck"],e:"🐾"},{q:"I have black and white stripes. Who am I?",a:"Zebra",o:["Zebra","Bear","Frog","Owl"],e:"🌿"},{q:"I hop in ponds and say 'Ribbit'. Who am I?",a:"Frog",o:["Frog","Horse","Lion","Fish"],e:"💧"},{q:"I am the king of the jungle with a big mane. Who am I?",a:"Lion",o:["Lion","Sheep","Goat","Bird"],e:"👑"}];
-const opposites=[{q:"What is the opposite of HOT?",a:"Cold",o:["Cold","Warm","Fast","Loud"],e:"🌡"},{q:"What is the opposite of BIG?",a:"Small",o:["Small","Tall","Wide","High"],e:"📏"},{q:"What is the opposite of DAY?",a:"Night",o:["Night","Sun","Noon","Cloud"],e:"🌙"},{q:"What is the opposite of HAPPY?",a:"Sad",o:["Sad","Glad","Kind","Bold"],e:"😊"}];
-const oddOnes=[{q:"Which one is NOT a fruit?",a:"🥕",o:["🍎","🍌","🍇","🥕"],e:"🧺"},{q:"Which one does NOT fly?",a:"🐢",o:["🦅","🦋","🐝","🐢"],e:"☁"},{q:"Which one is NOT a vehicle?",a:"🍕",o:["🚗","🚌","🚂","🍕"],e:"🛣"},{q:"Which one is NOT a planet?",a:"🌙",o:["🌍","🪐","🔴","🌙"],e:"🔭"}];
-const numPatterns=[{q:"2, 4, 6, __, 10",a:"8",o:["8","7","9","12"],e:"🔢"},{q:"5, 10, 15, __, 25",a:"20",o:["20","18","22","30"],e:"🔢"},{q:"1, 3, 5, __, 9",a:"7",o:["7","6","8","10"],e:"🔢"},{q:"10, 20, 30, __, 50",a:"40",o:["40","35","45","60"],e:"🔢"}];
-
-function setCategory(cat,btn){activeCat=cat;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');filterGames()}
-function filterGames(){const q=document.getElementById('searchInput').value.toLowerCase();document.querySelectorAll('#gamesGrid .card').forEach(card=>{const m=activeCat==='all'||card.dataset.cat===activeCat;const t=card.innerText.toLowerCase().includes(q)||card.dataset.tags.includes(q);card.style.display=(m&&t)?'flex':'none'})}
-function speak(text){if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1.2;u.volume=1;speechSynthesis.speak(u)}}
+const GAMES=[
+['math','math','Math & Tables','✖','Math Race','Addition & multiplication (2–9) with a 12s timer. Get 5 right to win!'],
+['tables','math','Tables Focus','🧮','Times Tables','Focused multiplication drills from 2× to 9× against the clock.'],
+['number','math','Number Logic','🔢','Missing Number','Spot the pattern and fill in the missing number!'],
+['counting','math','Counting','🍎','Counting Fruits','Count the fruits and pick the correct number! NEW'],
+['word','words','Words & ABC','🔤','Word Builder','Guess the missing letter using fun picture clues.'],
+['abc','words','Words & ABC','🔊','A-to-Z Sound Board','Tap any letter from A to Z to hear it spoken aloud!'],
+['opposite','words','Word Pairs','🔄','Opposite Words','Match opposites like Hot/Cold, Big/Small, Day/Night.'],
+['fact','facts','Fun Facts','🌍','Fun Facts Quiz','Discover cool facts about animals, planets, and nature.'],
+['color','facts','Colors & Shapes','🎨','Color & Shape Match','Spot colors and shapes with voice hints.'],
+['animal','facts','Animal Clues','🦁','Animal Clue Game','Read fun clues and pick the right animal friend!'],
+['odd','facts','Brain Teaser','🔍','Odd One Out','Find the item that does not belong in the group!'],
+['memory','facts','Memory','🧠','Memory Match','Flip cards and find all animal pairs! NEW'],
+['sound','facts','Animal Sounds','🐶','Animal Sounds','Who says Woof, Meow, Moo and Quack? NEW'],
+['shape','facts','Shapes','🔺','Shapes Puzzle','Find circle, square, triangle and heart! NEW']];
+document.getElementById('gamesGrid').innerHTML=GAMES.map(g=>`<div class="card" data-cat="${g[1]}" data-tags="${g[4].toLowerCase()}"><div><span class="badge">${g[2]}</span><div class="card-icon">${g[3]}</div><h3>${g[4]}</h3><p>${g[5]}</p></div><button class="play-btn" onclick="openGame('${g[0]}')">${g[0]==='abc'?'Open Board':'Play Now'}</button></div>`).join('');
+const QS=12;let activeCat='all',currentMode='',currentAnswer='',score=0,roundCorrect=0,locked=false,audioCtx=null,timerId=null,timeLeft=QS;
+const DATA={
+word:[["🍎","A _ P L E","P",["P","B","T","O"]],["🦁","L I _ N","O",["O","A","E","U"]],["☀","S _ N","U",["U","A","I","O"]],["⭐","S T _ R","A",["A","E","O","U"]],["🐟","F _ S H","I",["I","A","E","O"]],["📚","B _ O K","O",["O","A","E","U"]]],
+fact:[["🦒","Which animal is the tallest?","Giraffe",["Giraffe","Elephant","Lion","Bear"]],["🌍","What planet do we live on?","Earth",["Mars","Earth","Jupiter","Venus"]],["🕷","How many legs does a spider have?","8",["6","8","10","4"]],["📅","How many days in one week?","7",["5","6","7","8"]],["🐘","Which animal has a long trunk?","Elephant",["Elephant","Zebra","Dog","Fox"]]],
+color:[["✨","Which emoji is a bright Star?","⭐",["⭐","🔴","🟢","🟦"]],["🎨","Which emoji is a Red Heart?","❤",["❤","💛","💙","💚"]],["🌈","Which emoji is a Yellow Sun?","☀",["☀","🌊","🌲","🍇"]],["🎨","Which emoji is a Green Frog?","🐸",["🐸","🍓","🍋","🫐"]]],
+animal:[["🐾","I say 'Meow' and like milk. Who am I?","Cat",["Cat","Dog","Cow","Duck"]],["🌿","I have black and white stripes. Who am I?","Zebra",["Zebra","Bear","Frog","Owl"]],["💧","I hop in ponds and say 'Ribbit'. Who am I?","Frog",["Frog","Horse","Lion","Fish"]],["👑","I am king of the jungle with a big mane. Who am I?","Lion",["Lion","Sheep","Goat","Bird"]]],
+opposite:[["🌡","What is the opposite of HOT?","Cold",["Cold","Warm","Fast","Loud"]],["📏","What is the opposite of BIG?","Small",["Small","Tall","Wide","High"]],["🌙","What is the opposite of DAY?","Night",["Night","Sun","Noon","Cloud"]],["😊","What is the opposite of HAPPY?","Sad",["Sad","Glad","Kind","Bold"]]],
+odd:[["🧺","Which one is NOT a fruit?","🥕",["🍎","🍌","🍇","🥕"]],["☁","Which one does NOT fly?","🐢",["🦅","🦋","🐝","🐢"]],["🛣","Which one is NOT a vehicle?","🍕",["🚗","🚌","🚂","🍕"]],["🔭","Which one is NOT a planet?","🌙",["🌍","🪐","🔴","🌙"]]],
+number:[["🔢","2, 4, 6, __, 10","8",["8","7","9","12"]],["🔢","5, 10, 15, __, 25","20",["20","18","22","30"]],["🔢","1, 3, 5, __, 9","7",["7","6","8","10"]],["🔢","10, 20, 30, __, 50","40",["40","35","45","60"]]],
+sound:[["🔊","Who says WOOF WOOF?","Dog 🐶",["Dog 🐶","Cat 🐱","Cow 🐮","Duck 🦆"]],["🔊","Who says MEOW?","Cat 🐱",["Cat 🐱","Dog 🐶","Lion 🦁","Frog 🐸"]],["🔊","Who says MOO MOO?","Cow 🐮",["Cow 🐮","Horse 🐴","Sheep 🐑","Pig 🐷"]],["🔊","Who says QUACK QUACK?","Duck 🦆",["Duck 🦆","Owl 🦉","Bee 🐝","Fish 🐟"]],["🔊","Who says ROAR?","Lion 🦁",["Lion 🦁","Cat 🐱","Dog 🐶","Cow 🐮"]]],
+shape:[["🔺","Find the TRIANGLE","🔺",["🔺","🔵","🟥","❤"]],["🔵","Find the CIRCLE","🔵",["🔵","🔺","🟥","⭐"]],["🟥","Find the SQUARE","🟥",["🟥","🔵","❤","🔺"]],["❤","Find the HEART","❤",["❤","⭐","🔵","🟥"]],["⭐","Find the STAR","⭐",["⭐","❤","🔺","🔵"]]]};
+function setCategory(c,b){activeCat=c;document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');filterGames()}
+function filterGames(){let q=document.getElementById('searchInput').value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.style.display=((activeCat==='all'||c.dataset.cat===activeCat)&&(c.innerText.toLowerCase().includes(q)||c.dataset.tags.includes(q)))?'flex':'none')}
+function speak(t){if('speechSynthesis' in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.pitch=1.2;speechSynthesis.speak(u)}}
 function ensureAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}
-function playClap(){try{ensureAudio();const size=Math.floor(audioCtx.sampleRate*.08);[0,.14,.28,.45,.6,.76,.95,1.12,1.3,1.5].forEach(t=>{const buf=audioCtx.createBuffer(1,size,audioCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<size;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(size*.35));const src=audioCtx.createBufferSource();src.buffer=buf;const g=audioCtx.createGain();g.gain.setValueAtTime(.8,audioCtx.currentTime+t);src.connect(g);g.connect(audioCtx.destination);src.start(audioCtx.currentTime+t)})}catch(e){}}
-function playWinMusic(){try{ensureAudio();[523,659,784,1047,784,1047,1319,1568,1319,1568].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=.5;o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+i*.28);o.stop(audioCtx.currentTime+i*.28+.35)})}catch(e){}}
-function playClick(){try{ensureAudio();const t=audioCtx.currentTime+.02;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(1200,t+.1);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.01,t+.18);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.2)}catch(e){}}
-document.addEventListener('pointerdown',function(e){if(e.target.closest('button'))playClick()});
-
-function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
-function startTimer(){
-  stopTimer();
-  timeLeft=QUESTION_SECONDS;
-  renderTimer();
-  timerId=setInterval(()=>{
-    if(locked){stopTimer();return}
-    timeLeft--;
-    renderTimer();
-    if(timeLeft<=0){
-      stopTimer();
-      locked=true;
-      document.querySelectorAll('#optsGrid .opt-btn').forEach(b=>{if(b.textContent===currentAnswer)b.classList.add('correct')});
-      const fb=document.getElementById('feedback');
-      fb.style.color='#c0392b';
-      fb.textContent="Time's up! Answer: "+currentAnswer;
-      setTimeout(nextQ,1250);
-    }
-  },1000);
-}
-function renderTimer(){
-  const badge=document.getElementById('timerBadge');
-  const bar=document.getElementById('timerBar');
-  badge.textContent=timeLeft+'s';
-  const pct=Math.max(0,(timeLeft/QUESTION_SECONDS)*100);
-  bar.style.width=pct+'%';
-  const urgent=timeLeft<=3;
-  badge.classList.toggle('urgent',urgent);
-  bar.classList.toggle('urgent',urgent);
-}
-
-function openGame(mode){
-  stopTimer();
-  currentMode=mode;roundCorrect=0;
-  document.getElementById('winScreen').style.display='none';
-  document.getElementById('hubControls').style.display='none';
-  document.getElementById('gamesGrid').style.display='none';
-  document.getElementById('gameArea').style.display='block';
-  if(mode==='abc'){
-    document.getElementById('quizStats').style.display='none';
-    document.getElementById('timerWrap').style.display='none';
-    document.getElementById('quizContent').style.display='none';
-    document.getElementById('abcContent').style.display='block';
-    buildAZ();
-  }else{
-    document.getElementById('quizStats').style.display='flex';
-    document.getElementById('timerWrap').style.display='block';
-    document.getElementById('quizContent').style.display='block';
-    document.getElementById('abcContent').style.display='none';
-    document.getElementById('progress').textContent=0;
-    nextQ();
-  }
-}
-function closeGame(){stopTimer();document.getElementById('winScreen').style.display='none';document.getElementById('gameArea').style.display='none';document.getElementById('hubControls').style.display='block';document.getElementById('gamesGrid').style.display='grid'}
-function closeWin(){closeGame()}function playAgain(){openGame(currentMode)}
-function buildAZ(){const grid=document.getElementById('azGrid');if(grid.children.length>0)return;'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch=>{const b=document.createElement('button');b.className='az-btn';b.textContent=ch;b.onclick=()=>{document.getElementById('abcDisplay').textContent='Letter '+ch+'!';speak(ch)};grid.appendChild(b)})}
-
-function nextQ(){
-  locked=false;
-  document.getElementById('feedback').textContent='';
-  const grid=document.getElementById('optsGrid');grid.innerHTML='';
-  let opts=[];
-  if(currentMode==='math'){
-    const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*9)+1,mul=Math.random()>.4;
-    currentAnswer=String(mul?a*b:a+b);
-    document.getElementById('qEmoji').textContent=mul?'✖':'➕';
-    document.getElementById('qText').textContent=mul?a+' × '+b+' = ?':a+' + '+b+' = ?';
-    opts=[Number(currentAnswer)];
-    while(opts.length<4){let f=opts[0]+Math.floor(Math.random()*9)-4;if(f>0&&!opts.includes(f))opts.push(f)}
-    opts=opts.map(String);
-  }else if(currentMode==='tables'){
-    const a=Math.floor(Math.random()*8)+2,b=Math.floor(Math.random()*9)+2;
-    currentAnswer=String(a*b);
-    document.getElementById('qEmoji').textContent='🧮';
-    document.getElementById('qText').textContent=a+' × '+b+' = ?';
-    opts=[Number(currentAnswer)];
-    while(opts.length<4){let f=a*(Math.floor(Math.random()*9)+2);if(f>0&&!opts.includes(f))opts.push(f)}
-    opts=opts.map(String);
-  }else if(currentMode==='number'){
-    const p=numPatterns[Math.floor(Math.random()*numPatterns.length)];
-    currentAnswer=p.a;document.getElementById('qEmoji').textContent=p.e;document.getElementById('qText').textContent=p.q;opts=[...p.o];
-  }else if(currentMode==='word'){
-    const w=words[Math.floor(Math.random()*words.length)];
-    currentAnswer=w.word[w.miss];document.getElementById('qEmoji').textContent=w.e;document.getElementById('qText').textContent=w.h;opts=[...w.o];
-  }else if(currentMode==='opposite'){
-    const o=opposites[Math.floor(Math.random()*opposites.length)];
-    currentAnswer=o.a;document.getElementById('qEmoji').textContent=o.e;document.getElementById('qText').textContent=o.q;opts=[...o.o];
-  }else if(currentMode==='color'){
-    const c=colors[Math.floor(Math.random()*colors.length)];
-    currentAnswer=c.a;document.getElementById('qEmoji').textContent=c.e;document.getElementById('qText').textContent=c.q;opts=[...c.o];speak(c.say);
-  }else if(currentMode==='animal'){
-    const an=animals[Math.floor(Math.random()*animals.length)];
-    currentAnswer=an.a;document.getElementById('qEmoji').textContent=an.e;document.getElementById('qText').textContent=an.q;opts=[...an.o];
-  }else if(currentMode==='odd'){
-    const od=oddOnes[Math.floor(Math.random()*oddOnes.length)];
-    currentAnswer=od.a;document.getElementById('qEmoji').textContent=od.e;document.getElementById('qText').textContent=od.q;opts=[...od.o];
-  }else{
-    const f=facts[Math.floor(Math.random()*facts.length)];
-    currentAnswer=f.a;document.getElementById('qEmoji').textContent=f.e;document.getElementById('qText').textContent=f.q;opts=[...f.o];
-  }
-  opts.sort(()=>Math.random()-.5).forEach(opt=>{
-    const btn=document.createElement('button');btn.className='opt-btn';btn.textContent=opt;
-    btn.onclick=()=>check(btn,opt);grid.appendChild(btn);
-  });
-  startTimer();
-}
-
-function check(btn,val){
-  if(locked)return;locked=true;stopTimer();
-  const fb=document.getElementById('feedback');
-  if(val===currentAnswer){
-    btn.classList.add('correct');score++;roundCorrect++;
-    document.getElementById('score').textContent=score;
-    document.getElementById('progress').textContent=roundCorrect;
-    fb.style.color='#1e8449';fb.textContent='Great job! ⭐';
-    if(roundCorrect>=5){
-      setTimeout(()=>{
-        document.getElementById('winScreen').style.display='block';
-        speak('Congratulations! You win! Well done champion!');
-        playClap();playWinMusic();fireworks();
-        setTimeout(fireworks,1500);setTimeout(fireworks,3000);
-      },600);
-    }else setTimeout(nextQ,900);
-  }else{
-    btn.classList.add('wrong');
-    document.querySelectorAll('#optsGrid .opt-btn').forEach(b=>{if(b.textContent===currentAnswer)b.classList.add('correct')});
-    fb.style.color='#c0392b';fb.textContent='Answer: '+currentAnswer;
-    setTimeout(nextQ,1200);
-  }
-}
-
-function fireworks(){const c=document.getElementById('fireworks'),ctx=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let sparks=[],frames=0;const cols=['#ff3838','#ff9f1a','#fff200','#32ff7e','#18dcff','#ff6b81','#800080'];
-function burst(){const x=Math.random()*c.width*.8+c.width*.1,y=Math.random()*c.height*.5+c.height*.1,col=cols[Math.floor(Math.random()*cols.length)];for(let i=0;i<50;i++){const ang=Math.PI*2*i/50,spd=Math.random()*5+2;sparks.push({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,a:1,col})}}
+function tone(f,t,d,v,type){let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+t);o.stop(audioCtx.currentTime+t+d)}
+function playClick(){try{ensureAudio();tone(900,0,.15,.5,'square')}catch(e){}}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button'))playClick()});
+function playClap(){try{ensureAudio();for(let i=0;i<10;i++)tone(400+Math.random()*600,i*.15,.08,.25,'square')}catch(e){}}
+function playWinMusic(){try{ensureAudio();[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.28,.35,.5))}catch(e){}}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
+function renderTimer(){let b=document.getElementById('timerBadge'),bar=document.getElementById('timerBar');b.textContent=timeLeft+'s';bar.style.width=(timeLeft/QS*100)+'%';b.classList.toggle('urgent',timeLeft<=3);bar.classList.toggle('urgent',timeLeft<=3)}
+function startTimer(){stopTimer();timeLeft=QS;renderTimer();timerId=setInterval(()=>{if(locked)return stopTimer();timeLeft--;renderTimer();if(timeLeft<=0){stopTimer();locked=true;document.querySelectorAll('.opt-btn').forEach(b=>{if(b.textContent===currentAnswer)b.classList.add('correct')});let f=document.getElementById('feedback');f.style.color='#c0392b';f.textContent="Time's up! Answer: "+currentAnswer;setTimeout(nextQ,1250)}},1000)}
+function show(id,on){document.getElementById(id).style.display=on}
+function openGame(m){stopTimer();currentMode=m;roundCorrect=0;show('winScreen','none');show('hubControls','none');show('gamesGrid','none');show('gameArea','block');
+let special=(m==='abc'||m==='memory');show('quizStats',special?'none':'flex');show('timerWrap',special?'none':'block');show('quizContent',special?'none':'block');show('abcContent',m==='abc'?'block':'none');show('memContent',m==='memory'?'block':'none');
+if(m==='abc')buildAZ();else if(m==='memory')buildMemory();else{document.getElementById('progress').textContent=0;nextQ()}}
+function closeGame(){stopTimer();show('winScreen','none');show('gameArea','none');show('hubControls','block');show('gamesGrid','grid')}
+function playAgain(){openGame(currentMode)}
+function buildAZ(){let g=document.getElementById('azGrid');if(g.children.length)return;'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch=>{let b=document.createElement('button');b.className='az-btn';b.textContent=ch;b.onclick=()=>{document.getElementById('abcDisplay').textContent='Letter '+ch+'!';speak(ch)};g.appendChild(b)})}
+let memFirst=null,memLock=false,memPairs=0;
+function buildMemory(){memFirst=null;memLock=false;memPairs=0;document.getElementById('memMsg').textContent='Tap two cards. Pairs: 0/6';let icons=['🦁','🐶','🐱','🐸','🦋','🐢'];let deck=[...icons,...icons].sort(()=>Math.random()-.5);let g=document.getElementById('memGrid');g.innerHTML='';
+deck.forEach(icon=>{let b=document.createElement('button');b.className='mem-btn';b.textContent='❓';b.dataset.icon=icon;b.onclick=()=>{if(memLock||b.classList.contains('matched')||b===memFirst)return;b.textContent=icon;if(!memFirst){memFirst=b;return}if(memFirst.dataset.icon===icon){b.classList.add('matched');memFirst.classList.add('matched');memFirst=null;memPairs++;score++;document.getElementById('score').textContent=score;document.getElementById('memMsg').textContent='Great! Pairs: '+memPairs+'/6 ⭐';speak('Great job!');if(memPairs>=6)setTimeout(win,700)}else{memLock=true;let a=memFirst;memFirst=null;setTimeout(()=>{a.textContent='❓';b.textContent='❓';memLock=false},800)}};g.appendChild(b)})}
+function win(){show('winScreen','block');speak('Congratulations! You win! Well done champion!');playClap();playWinMusic();fireworks();setTimeout(fireworks,1500);setTimeout(fireworks,3000)}
+function nextQ(){locked=false;document.getElementById('feedback').textContent='';let grid=document.getElementById('optsGrid');grid.innerHTML='';let emoji,q,opts;
+if(currentMode==='math'||currentMode==='tables'){let a=2+Math.floor(Math.random()*8),b=1+Math.floor(Math.random()*9),mul=currentMode==='tables'||Math.random()>.4;if(currentMode==='tables')b=2+Math.floor(Math.random()*8);currentAnswer=String(mul?a*b:a+b);emoji=mul?'✖':'➕';q=mul?a+' × '+b+' = ?':a+' + '+b+' = ?';opts=[+currentAnswer];while(opts.length<4){let f=opts[0]+Math.floor(Math.random()*9)-4;if(f>0&&!opts.includes(f))opts.push(f)}opts=opts.map(String)}
+else if(currentMode==='counting'){let fruits=['🍎','🍌','🍇','🍓','🍊'];let f=fruits[Math.floor(Math.random()*fruits.length)];let n=2+Math.floor(Math.random()*7);currentAnswer=String(n);emoji='🧺';q='How many?\n'+f.repeat(n);opts=[n];while(opts.length<4){let x=1+Math.floor(Math.random()*9);if(!opts.includes(x))opts.push(x)}opts=opts.map(String)}
+else{let arr=DATA[currentMode]||DATA.fact;let it=arr[Math.floor(Math.random()*arr.length)];emoji=it[0];q=it[1];currentAnswer=it[2];opts=[...it[3]];if(currentMode==='sound')speak(q)}
+document.getElementById('qEmoji').textContent=emoji;document.getElementById('qText').textContent=q;
+opts.sort(()=>Math.random()-.5).forEach(o=>{let b=document.createElement('button');b.className='opt-btn';b.textContent=o;b.onclick=()=>check(b,o);grid.appendChild(b)});startTimer()}
+function check(b,v){if(locked)return;locked=true;stopTimer();let f=document.getElementById('feedback');
+if(v===currentAnswer){b.classList.add('correct');score++;roundCorrect++;document.getElementById('score').textContent=score;document.getElementById('progress').textContent=roundCorrect;f.style.color='#1e8449';f.textContent='Great job! ⭐';if(roundCorrect>=5)setTimeout(win,600);else setTimeout(nextQ,900)}
+else{b.classList.add('wrong');document.querySelectorAll('.opt-btn').forEach(x=>{if(x.textContent===currentAnswer)x.classList.add('correct')});f.style.color='#c0392b';f.textContent='Answer: '+currentAnswer;setTimeout(nextQ,1200)}}
+function fireworks(){let c=document.getElementById('fireworks'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let s=[],fr=0,cols=['#ff3838','#ff9f1a','#fff200','#32ff7e','#18dcff','#ff6b81','#800080'];
+function burst(){let bx=Math.random()*c.width*.8+c.width*.1,by=Math.random()*c.height*.5+c.height*.1,col=cols[Math.floor(Math.random()*cols.length)];for(let i=0;i<50;i++){let a=Math.PI*2*i/50,sp=Math.random()*5+2;s.push({x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a:1,col})}}
 burst();setTimeout(burst,350);setTimeout(burst,750);setTimeout(burst,1200);
-(function loop(){ctx.clearRect(0,0,c.width,c.height);sparks.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.vy+=.06;s.a-=.015;if(s.a>0){ctx.globalAlpha=s.a;ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,5,0,Math.PI*2);ctx.fill()}});sparks=sparks.filter(s=>s.a>0);if(++frames<220||sparks.length)requestAnimationFrame(loop);else{ctx.globalAlpha=1;ctx.clearRect(0,0,c.width,c.height)}})()}
+(function loop(){x.clearRect(0,0,c.width,c.height);s.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.a-=.015;if(p.a>0){x.globalAlpha=p.a;x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,5,0,7);x.fill()}});s=s.filter(p=>p.a>0);if(++fr<220||s.length)requestAnimationFrame(loop);else{x.globalAlpha=1;x.clearRect(0,0,c.width,c.height)}})()}
 </script></body></html>
